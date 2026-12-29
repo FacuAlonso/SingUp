@@ -371,7 +371,8 @@ for(const mode of ['request','admin'])test(mode+': Buscar más conserva versione
   await context.route('**/api/search?**',route=>{
     const params=new URL(route.request().url()).searchParams,limit=Number(params.get('limit'));searches.push({query:params.get('query')!,limit});
     const rows=Array.from({length:limit===10?10:15},(_,i)=>({videoId:'result'+String(i).padStart(5,'0'),url:'https://youtu.be/result'+String(i).padStart(5,'0'),title:'Versión '+i,channel:i===14?'Artista':'Otro canal',channelVerified:i===14,thumbnail:'/test-thumb.svg'}));
-    return route.fulfill({json:rows});
+    // The API now owns priority; the client preserves this order.
+    return route.fulfill({json:rows.sort((a,b)=>Number(b.channelVerified)-Number(a.channelVerified))});
   });
   if(mode==='request')await page.setViewportSize({width:390,height:844});else await page.setViewportSize({width:1366,height:768});
   await page.goto('/'+mode);
