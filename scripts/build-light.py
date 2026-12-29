@@ -15,7 +15,7 @@ def build():
     node = shutil.which("node")
     if not node:
         raise SystemExit("Node no está instalado.")
-    args = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--windowed",
+    args = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--windowed",
             "--name", "SingUp-Light", "--paths", str(ROOT / "apps/backend"),
             "--hidden-import", "app.main", "--collect-all", "uvicorn", "--collect-all", "yt_dlp",
             "--collect-all", "imageio_ffmpeg", "--hidden-import", "sqlalchemy.sql.default_comparator"]

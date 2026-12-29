@@ -232,4 +232,4 @@ try{
     }
   }
   await finish();
-}catch(error){await log(error.stack||error.message);console.error('No se pudo abrir Stage: '+error.message);if(musicPage&&!musicPage.isClosed())await musicPage.close().catch(()=>{});process.exit(1);}
+}catch(error){await log(error.stack||error.message);console.error('No se pudo abrir Stage: '+error.message);if(musicPage&&!musicPage.isClosed())await musicPage.close().catch(()=>{});if(ownedBrowser)await ownedBrowser.close().catch(()=>{});process.exit(1);}

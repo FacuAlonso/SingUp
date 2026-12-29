@@ -50,7 +50,7 @@ export function StagePage() {
     countdownSound.current?.sync({active:countdown&&state.connected&&!blocked,entryId:active?.id??null,seconds,remainingMs:remaining,phase:state.playback.status,revision:state.playback.revision,volume:state.stage.countdownBeepVolume});
   },[countdown,seconds,state.connected,blocked,active?.id,state.playback.status,state.playback.revision,state.stage.countdownBeepVolume]);
   function available(error:string|null=null) {
-    const fault=error||(blockedRef.current?"El navegador requiere habilitar el audio. Usá ABRIR-STAGE.bat.":latest.current.playback.view==="song"?playerFault.current:null);
+    const fault=error||(blockedRef.current?"El navegador requiere habilitar el audio. Usá Abrir proyector en SingUp Light.":latest.current.playback.view==="song"?playerFault.current:null);
     latest.current.report({type:"stage.ready",ready:enabledRef.current&&!fault,error:fault});
   }
   function failPlayback(message:string,permission=false) {
@@ -89,7 +89,7 @@ export function StagePage() {
           const latestPlayback=latest.current.playback;
           if(videoAttempt.current!==attempt||own!==attempt.generation||latestPlayback.activeEntry?.id!==entryId||latestPlayback.view!=="song"||latestPlayback.status!=="PLAYING")return;
           attempt.retryAt=performance.now()+1500;
-          if(error.name==="NotAllowedError")failPlayback("El navegador requiere habilitar el audio. Usá ABRIR-STAGE.bat.",true);
+          if(error.name==="NotAllowedError")failPlayback("El navegador requiere habilitar el audio. Usá Abrir proyector en SingUp Light.",true);
           else if(error.name!=="AbortError")failPlayback("No se pudo reproducir el video local.");
         }).finally(()=>{if(videoAttempt.current===attempt&&own===attempt.generation)attempt.pending=false;});
       }
@@ -130,7 +130,7 @@ export function StagePage() {
         attempt.pending=true;
         a.play().catch(error=>{
           if(musicAttempt.current!==attempt||latest.current.playback.view==="song"||!latest.current.connected||latest.current.playback.waitingMusic?.frozenAtMs!=null)return;
-          if(error.name==="NotAllowedError")failPlayback("El navegador requiere habilitar el audio. Usá ABRIR-STAGE.bat.",true);
+          if(error.name==="NotAllowedError")failPlayback("El navegador requiere habilitar el audio. Usá Abrir proyector en SingUp Light.",true);
           else if(error.name!=="AbortError") {attempt.retryAt=performance.now()+3000;setNotice("Reintentando la música de espera…");}
         }).finally(()=>{attempt.pending=false;});
       }
@@ -177,7 +177,7 @@ export function StagePage() {
             // YouTube can emit this immediately before a conclusive video error.
             autoplayCheck=window.setTimeout(()=>{
               const current=latest.current.playback;
-              if(!disposed&&!failedVideo.current&&!playerFault.current&&current.activeEntry?.id===active.id&&current.view==="song"&&current.status==="PLAYING")failPlayback("El navegador requiere habilitar el audio. Usá ABRIR-STAGE.bat.",true);
+              if(!disposed&&!failedVideo.current&&!playerFault.current&&current.activeEntry?.id===active.id&&current.view==="song"&&current.status==="PLAYING")failPlayback("El navegador requiere habilitar el audio. Usá Abrir proyector en SingUp Light.",true);
             },400);
           },
           onError:(event:any)=>{
