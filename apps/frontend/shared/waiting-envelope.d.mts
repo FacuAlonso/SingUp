@@ -1,0 +1,1 @@
+export function createWaitingEnvelope():{reset():void;sample(options:{playing:boolean;now:number;phase:string;deadlineMs?:number|null;pausedAtMs?:number|null;fadeInMs?:number;fadeOutMs?:number}):number};

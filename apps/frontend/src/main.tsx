@@ -1,0 +1,10 @@
+import { createRoot } from "react-dom/client";
+import { lazy, Suspense } from "react";
+import "./style.css";
+const Admin = lazy(() => import("./admin").then(m => ({default:m.AdminPage})));
+const Stage = lazy(() => import("./stage").then(m => ({default:m.StagePage})));
+const Request = lazy(() => import("./request").then(m => ({default:m.RequestPage})));
+const Setup = lazy(() => import("./setup").then(m => ({default:m.SetupPage})));
+const path = location.pathname;
+const Page = path.startsWith("/admin") ? Admin : path.startsWith("/stage") ? Stage : path.startsWith("/setup") ? Setup : path === "/" ? Admin : Request;
+createRoot(document.getElementById("root")!).render(<Suspense fallback={<main aria-busy="true">Cargando SingUp Light?</main>}><Page /></Suspense>);

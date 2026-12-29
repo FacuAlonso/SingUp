@@ -1,0 +1,10 @@
+import type {LyricsSegment,StageSettings,QueueEntry} from '../src/types';
+export type LyricFrame={index:number;colored:boolean};
+export type LyricsScroller={align(index:number):void;reset():void;dispose():void};
+export function lyricFrame(segments:LyricsSegment[],time:number,config:Pick<StageSettings,'colorLeadMs'|'previewMs'|'consecutiveGapMs'>):LyricFrame|null;
+export function createLyricsScroller(viewport:HTMLElement,track:HTMLElement):LyricsScroller;
+export type LowerThirdFrame={title:string;artist:string;phase:'intro'|'outro'};
+export function lowerThirdFrame(entry:QueueEntry|null,positionMs:number,durationMs:number,config:Pick<StageSettings,'lowerThirdEnabled'|'lowerThirdStartSeconds'|'lowerThirdEndSeconds'>&Partial<Pick<StageSettings,'lowerThirdStartDelaySeconds'|'lowerThirdEndLeadSeconds'>>):LowerThirdFrame|null;
+export function createSongRevealGate():{sample(input:{entryId:number|null;view:string;status:string;remainingMs:number;fadeMs:number;paused:boolean;ready:boolean;error?:boolean}):boolean};
+export function setLyricsPresence(layer:HTMLElement,visible:boolean,row:Element|null):void;
+export function installLyricsEngine():{lyricFrame:typeof lyricFrame;createLyricsScroller:typeof createLyricsScroller;lowerThirdFrame:typeof lowerThirdFrame;createSongRevealGate:typeof createSongRevealGate;setLyricsPresence:typeof setLyricsPresence};

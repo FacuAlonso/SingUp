@@ -1,0 +1,3 @@
+export function SetupPage() {
+  return <main className="setup"><h1>SingUp Light</h1><p>Abr? SingUp Light y manten? su ventana abierta durante la fiesta.</p><h2>Control y proyector</h2><p>Us? Abrir pantalla desde el control. Extend? el escritorio, mov? Stage al proyector y activ? pantalla completa desde Stage.</p><p>En macOS necesit?s Chrome o Edge. En Windows se usa Edge si est? disponible. Cuenta YouTube permite iniciar sesi?n en el navegador dedicado.</p><h2>Pedidos</h2><p>Conect? los tel?fonos a la misma red Wi-Fi. Revis? la direcci?n de pedidos que muestra la aplicaci?n en Configuraci?n para el QR.</p><p><a href="/request">Pedidos</a> ? <a href="/admin">Control</a></p></main>;
+}

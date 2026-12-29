@@ -1,0 +1,51 @@
+# SingUp Light
+
+Karaoke para llevar: una computadora ejecuta la aplicación, el control y la pantalla del proyector. Los invitados piden desde una web en sus teléfonos. Conserva las interfaces de control, pedidos y Stage del proyecto original; se quitó el kiosco.
+
+## Uso
+
+**Windows:** descomprimir todo el ZIP y abrir `SingUp-Light.exe` dentro de su carpeta. No copiar solamente el EXE. No hace falta instalar Python ni Node. Se usa Edge o Chrome del equipo. La versión ZIP incluye `portable.txt`: los datos se guardan en `SingUp-data` junto al ejecutable. Llevar toda la carpeta permite trasladar la configuración y la cola.
+
+**macOS Tahoe:** usar el ZIP de la arquitectura correspondiente (Apple Silicon o Intel), descomprimir y copiar `SingUp-Light.app` a Aplicaciones. Requiere Chrome o Edge instalado. La aplicación no está firmada ni notarizada con una cuenta Apple Developer: macOS puede pedir autorizar su apertura desde Privacidad y seguridad. La reproducción y proyección en el equipo de destino requieren prueba física.
+
+1. Conectar el proyector y elegir **Extender escritorio** en el sistema.
+2. Abrir SingUp Light. Se abre el control en el navegador. Contraseña inicial: `singup`; cambiarla en `.env` dentro de la carpeta de datos antes de usarlo en una red compartida.
+3. Abrir **Proyector** o **Abrir pantalla** en el control. Mover esa ventana al proyector y usar el botón de pantalla completa de Stage. El control queda en la pantalla de la computadora.
+4. **Cuenta YouTube** abre el perfil dedicado para iniciar sesión manualmente si es necesario. La sesión pertenece a ese equipo y no se incluye en GitHub ni en los ZIP.
+5. Conectar los teléfonos al mismo Wi-Fi y usar la dirección `/request` mostrada en la aplicación. Permitir acceso en el firewall de Windows a redes privadas. La red no debe aislar los dispositivos entre sí.
+6. En Configuración, revisar la URL de pedidos para el QR; si hay VPN o varias interfaces, elegir la IP de la red Wi-Fi. En una instalación nueva se propone una dirección local.
+7. Mantener abierta la aplicación. Cerrarla detiene el servicio y su pantalla. No se necesitan un servidor ni un cliente Stage en otro equipo.
+
+Internet es necesario para las fuentes externas existentes. El software no incluye canciones, videos ni música de espera. Copiar únicamente archivos propios o autorizados a `waiting-music` dentro de la carpeta de datos. No se garantiza que todos los videos externos estén disponibles.
+
+## Datos y portabilidad
+
+El botón **Abrir carpeta de datos y música** permite acceder a base SQLite, configuración `.env`, logs, música de espera y perfil del navegador. Por defecto: `%LOCALAPPDATA%/SingUp-Light` en Windows y `~/Library/Application Support/SingUp-Light` en macOS. `portable.txt` junto al ejecutable activa una carpeta `SingUp-data` adyacente; `SINGUP_DATA_DIR` permite elegir otra ubicación.
+
+Para llevar una fiesta a otra computadora, cerrar primero SingUp y copiar la base `singup.db`, `.env` y `waiting-music` a la carpeta de datos nueva. No copiar el perfil `youtube-browser` entre Windows y macOS; iniciar sesión de nuevo. El proyecto original y sus datos no se modifican ni se importan automáticamente.
+
+## Qué se alivianó
+
+- Una aplicación de escritorio pequeña ejecuta un único servicio local y administra Stage. Sin Electron, contenedores ni servicio de Windows.
+- Reutiliza el navegador del equipo. Node y Python se incluyen en los paquetes; no se incluye otro Chromium.
+- Una preparación de letras simultánea, sin consultas de GPU mediante procesos externos y sin descubrimiento UDP activo.
+- Las interfaces se cargan por separado; los teléfonos descargan Pedidos. Sin kiosco, teclado táctil ni galería de artistas.
+- El diagnóstico se consulta únicamente al abrir Sistema.
+
+Se conserva el motor de letras, los estilos, el control y el reloj existentes. El consumo real depende de la resolución, el navegador y el video; no es una reescritura del reproductor.
+
+## Ejecutar desde fuentes
+
+Python 3.12 con Tk y Node 22. Windows: ejecutar `INSTALAR-LIGHT.bat` y después `INICIAR-LIGHT.bat`. macOS: ejecutar `bash Instalar-Light.command` y `bash Iniciar-Light.command`. En fuentes se requieren Node y las dependencias npm para el proyector.
+
+```text
+python -m pytest apps/backend/tests tests
+cd apps/frontend
+npm test
+npm run build
+npm run test:e2e
+```
+
+## Construir paquetes
+
+Instalar `requirements-build.txt`, ejecutar `npm ci` y `npm run build` en `apps/frontend` y luego `python scripts/build-light.py` desde la raíz. Construir en el sistema y arquitectura de destino. Los ZIP aparecen en `dist`. GitHub Actions construye Windows x64, macOS Apple Silicon e Intel y entrega los ZIP como artifacts privados en Actions. Los runners de macOS 26 están documentados por [GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). La compilación no sustituye la prueba física con el proyector.
