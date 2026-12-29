@@ -184,9 +184,17 @@ class WaitingMusicLibrary:
             self.cache.mkdir(parents=True, exist_ok=True)
             with self._lock:
                 self.requested = False
-            files = sorted({file.resolve() for folder in self.folders if folder.is_dir()
-                for file in folder.rglob("*") if file.is_file() and file.suffix.lower() in EXTENSIONS
-                and file.resolve().is_relative_to(folder)}, key=lambda file: self._relative(file).casefold())
+            files_by_name = {}
+            for folder in self.folders:
+                if not folder.is_dir():
+                    continue
+                for file in folder.rglob("*"):
+                    resolved = file.resolve()
+                    if file.is_file() and file.suffix.lower() in EXTENSIONS and resolved.is_relative_to(folder):
+                        # A user copy replaces the same relative path in the
+                        # bundled defaults instead of playing it twice.
+                        files_by_name.setdefault(resolved.relative_to(folder).as_posix().casefold(), resolved)
+            files = sorted(set(files_by_name.values()), key=lambda file: self._relative(file).casefold())
             tracks, errors = [], []
             # Keep known tracks playing while new files are prepared.
             existing = {self._relative(file) for file in files}

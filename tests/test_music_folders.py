@@ -59,3 +59,24 @@ def test_music_is_discovered_in_both_locations_and_later_added_folder(tmp_path, 
     assert {library.file(row['id']) for row in library.tracks} == {first, second}
     assert library.file('../../outside') is None
     assert first.read_bytes() == second.read_bytes() == b'fixture'
+
+
+def test_user_music_overrides_bundled_defaults_without_duplicate_tracks(tmp_path, monkeypatch):
+    user, bundled = tmp_path / 'user', tmp_path / 'bundle/waiting-music'
+    user.mkdir(); bundled.mkdir(parents=True)
+    original = user / 'same.mp3'; default = bundled / 'same.mp3'
+    original.write_bytes(b'user fixture'); default.write_bytes(b'default fixture')
+    library = WaitingMusicLibrary(user, tmp_path / 'cache', [bundled])
+    prepared = []
+    def prepare(file, signature):
+        prepared.append(file)
+        identity = str(len(prepared)); library._files[identity] = file
+        return dict(id=identity, file=library._relative(file), title=file.stem, durationMs=60000, url='/test', converted=False)
+    monkeypatch.setattr(library, '_prepare', prepare)
+    library.refresh()
+    assert prepared == [original] and len(library.tracks) == 1
+    assert original.read_bytes() == b'user fixture'
+    assert default.read_bytes() == b'default fixture'
+    original.unlink()
+    library.refresh()
+    assert prepared == [original, default] and len(library.tracks) == 1
