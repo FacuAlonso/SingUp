@@ -18,7 +18,8 @@ def build():
     args = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--windowed",
             "--name", "SingUp-Light", "--paths", str(ROOT / "apps/backend"),
             "--hidden-import", "app.main", "--collect-all", "uvicorn", "--collect-all", "yt_dlp",
-            "--collect-all", "imageio_ffmpeg", "--hidden-import", "sqlalchemy.sql.default_comparator"]
+            "--collect-all", "imageio_ffmpeg", "--collect-all", "certifi",
+            "--hidden-import", "sqlalchemy.sql.default_comparator"]
     if sys.platform == "darwin":
         args += ["--osx-bundle-identifier", "ar.singup.light"]
     resources = [

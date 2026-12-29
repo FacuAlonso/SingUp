@@ -1,5 +1,6 @@
 """Short-lived metadata cache. Playback failures never restrict future requests."""
 import json
+import logging
 import threading
 import time
 from fastapi import HTTPException
@@ -17,7 +18,8 @@ def check(factory, video_id):
                 return json.loads(row.metadata_json)
         try:
             video = lookup_video(video_id)
-        except Exception:
+        except Exception as exc:
+            logging.getLogger(__name__).warning("No se pudieron consultar los datos del video %s: %s", video_id, exc)
             # The signed-in desktop browser can still play a video whose public
             # metadata endpoint is temporarily unavailable or requires a session.
             return {"videoId": video_id, "url": f"https://www.youtube.com/watch?v={video_id}",

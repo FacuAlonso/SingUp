@@ -18,6 +18,12 @@ Karaoke para llevar: una computadora ejecuta la aplicación, el control y la pan
 
 Internet es necesario para las fuentes externas existentes. El software no incluye canciones, videos ni música de espera. Usar **Abrir música de espera** para acceder a la carpeta correcta. En Windows portable y en fuentes se lee `waiting-music` junto a la aplicación; también se conserva la lectura de `SingUp-data/waiting-music`. En macOS el botón abre `~/Library/Application Support/SingUp-Light/waiting-music`; se reconocen además carpetas existentes junto a la `.app`. Los originales permanecen en su ubicación. `SINGUP_WAITING_MUSIC_DIR` permite elegir una carpeta exclusiva. No se garantiza que todos los videos externos estén disponibles.
 
+## Si en macOS funciona la búsqueda pero falla la carga
+
+El paquete incluye certificados públicos para verificar las conexiones HTTPS de Python, sin depender de los certificados instalados en la computadora donde se compiló. Se mantiene la verificación de certificados y nombres de servidor. `SSL_CERT_FILE` y `SSL_CERT_DIR`, si se configuraron explícitamente, conservan prioridad.
+
+Después de actualizar, cerrar y volver a abrir SingUp Light. Las solicitudes que ya quedaron con el título genérico «Canción de YouTube» deben agregarse de nuevo para recuperar sus datos. Si el problema continúa, copiar el error de **Admin → Sistema** después del intento y conservar `desktop.log`, `projector.log` y `stage-browser.log`, disponibles desde **Abrir carpeta de datos**. El aviso para abrir una app sin notarizar y un posible aviso de gestión de otras apps no confirman por sí solos la causa de un fallo de conexión.
+
 ## Datos y portabilidad
 
 El botón **Abrir carpeta de datos** permite acceder a base SQLite, configuración `.env`, logs, música de espera y perfil del navegador. Por defecto: `%LOCALAPPDATA%/SingUp-Light` en Windows y `~/Library/Application Support/SingUp-Light` en macOS. `portable.txt` junto al ejecutable activa una carpeta `SingUp-data` adyacente; `SINGUP_DATA_DIR` permite elegir otra ubicación.

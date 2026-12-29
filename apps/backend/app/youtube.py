@@ -3,7 +3,8 @@ import json
 import os
 import re
 from urllib.parse import parse_qs, urlencode, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from .network import urlopen
 
 
 VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")

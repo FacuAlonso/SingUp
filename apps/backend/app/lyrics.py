@@ -1,7 +1,8 @@
 import json
 import re
 from urllib.parse import urlencode, urlparse, parse_qs
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from .network import urlopen
 from uuid import uuid4
 from .contracts import LyricsSegment, NormalizedLyrics
 
