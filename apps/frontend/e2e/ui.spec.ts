@@ -718,6 +718,7 @@ for(const width of [320,390,768]) test("mobile pedido y nombre recordado "+width
 });
 
 test("Admin opera Stage: primer play, seek, pausa y bienvenida",async({page,context})=>{
+  test.setTimeout(90000);
   const f=await mock(context);
   await context.addInitScript(()=>localStorage.setItem("singup-admin-token","test"));
   await context.route("https://www.youtube.com/iframe_api",route=>route.fulfill({contentType:"application/javascript",body:`

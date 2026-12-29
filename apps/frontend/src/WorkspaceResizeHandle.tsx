@@ -12,10 +12,10 @@ export function WorkspaceWidthHandle({width,onChange}:{width:number;onChange:(wi
   },[]);
   useEffect(()=>{const value=limit(width);ref.current?.parentElement?.style.setProperty('--ops-dock-width',value+'px');setActual(value);},[width]);
   return <div ref={ref} className="ops-workspace-resizer" role="separator" aria-label="Ancho del área personalizable" aria-orientation="vertical" aria-valuemin={280} aria-valuemax={1200} aria-valuenow={actual} tabIndex={0} title="Arrastrá para ajustar el ancho. Doble clic: ancho inicial."
-    onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();e.currentTarget.focus();e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,width:actual};}}
+    onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();e.currentTarget.focus();e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,width:limit(desired.current)};}}
     onPointerMove={e=>{if(drag.current)onChange(limit(drag.current.width+drag.current.x-e.clientX));}}
     onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}} onDoubleClick={()=>onChange(700)}
-    onKeyDown={e=>{if(['ArrowLeft','ArrowRight','Home','End','Enter'].includes(e.key)){e.preventDefault();onChange(e.key==='Home'?280:e.key==='End'?limit(1200):e.key==='Enter'?700:limit(actual+(e.key==='ArrowLeft'?20:-20)*(e.shiftKey?5:1)));}}}><span aria-hidden="true">⋮</span></div>;
+    onKeyDown={e=>{if(['ArrowLeft','ArrowRight','Home','End','Enter'].includes(e.key)){e.preventDefault();onChange(e.key==='Home'?280:e.key==='End'?limit(1200):e.key==='Enter'?700:limit(limit(desired.current)+(e.key==='ArrowLeft'?20:-20)*(e.shiftKey?5:1)));}}}><span aria-hidden="true">⋮</span></div>;
 }
 
 export function WorkspaceSplitHandle({layout,onChange}:{layout:AdminLayout;onChange:(value:number)=>void}){
