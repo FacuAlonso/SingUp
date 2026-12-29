@@ -29,7 +29,6 @@ export function StagePage() {
   const ready=useRef(false),lastMusicSeek=useRef(0),didPlay=useRef(false),lastSyncWarning=useRef(-Infinity);
   const ended=useRef<{id:number;revision:number}|null>(null),[endedEntry,setEndedEntry]=useState<number|null>(null);
   const [enabled,setEnabled]=useState(true);
-  const [downloadHelp,setDownloadHelp]=useState(true);
   const [fullscreen,setFullscreen]=useState(!!document.fullscreenElement);
   useEffect(()=>{const changed=()=>setFullscreen(!!document.fullscreenElement);document.addEventListener('fullscreenchange',changed);return()=>document.removeEventListener('fullscreenchange',changed);},[]);
   async function toggleFullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{setNotice('Podés usar F11 para activar pantalla completa.');}}
@@ -243,16 +242,7 @@ export function StagePage() {
     <div className={faded ? "stage-fade visible" : "stage-fade"} style={{transitionDuration:state.stage.fadeMs+"ms"}}/>
     {(!enabled || blocked) && <div className="stage-activation"><button onClick={activate}>{blocked ? "Habilitar reproducción con audio" : "Activar pantalla y audio"}</button><p>Una vez y seguimos cantando.</p></div>}
     {!state.connected && <div className="stage-notice">Sin conexión · recuperando la sesión…</div>}
-    {downloadHelp&&<aside className="stage-download-help" aria-label="Instalar SingUp Stage">
-      <strong>Usá SingUp Stage en esta PC</strong>
-      <p>Descargá el programa para reproducir YouTube con tu cuenta y controlar esta pantalla desde Admin.</p>
-      <a className="stage-download-primary" href="/api/stage/launcher" download="SingUp_stage.exe">Descargar SingUp_stage.exe</a>
-      <p>Abrí el ejecutable, ingresá esta dirección y elegí iniciar Stage:</p>
-      <label htmlFor="stage-server-address">Dirección del servidor</label><input id="stage-server-address" readOnly value={window.location.origin} onFocus={event=>event.currentTarget.select()}/>
-      <p className="stage-download-note">Para Windows. No necesitás copiar el proyecto a esta PC.</p>
-      <button type="button" onClick={()=>setDownloadHelp(false)}>Cerrar ayuda</button>
-    </aside>}
-    <div className="stage-tools"><a href="/api/stage/launcher" download="SingUp_stage.exe">Descargar Stage</a><button type="button" aria-pressed={fullscreen} onClick={toggleFullscreen}>{fullscreen?'Salir de pantalla completa':'Pantalla completa'}</button></div>
+    <div className="stage-tools"><button type="button" aria-pressed={fullscreen} onClick={toggleFullscreen}>{fullscreen?'Salir de pantalla completa':'Pantalla completa'}</button></div>
     {notice && <button className="stage-notice" onClick={() => setNotice("")}>{notice} ×</button>}
   </main>;
 }

@@ -196,9 +196,11 @@ test('visores de letras retoman la línea actual tras diez segundos y reinician 
 });
 
 test('countdown web deja el número encima del fade a negro',async({page,context})=>{
-  await page.clock.install();await page.clock.pauseAt(new Date());const f=await mock(context);await fakeStageYoutube(context);
-  Object.assign(f.state.playback,{activeEntry:song,status:'COUNTDOWN',view:'preparation',transitionAt:Date.now()/1000+2});f.state.stage.fadeMs=3000;
-  await page.goto('/stage');await expect(page.locator('.stage-count')).toHaveText(/^[1-3]$/);
+  await page.clock.install();const f=await mock(context);await fakeStageYoutube(context);
+  await page.goto('/stage');await expect(page.locator('main.stage')).toBeVisible();
+  await page.clock.pauseAt(new Date());
+  Object.assign(f.state.playback,{activeEntry:song,status:'COUNTDOWN',view:'preparation',transitionAt:Date.now()/1000+2});f.state.stage.fadeMs=3000;f.publish();await page.clock.runFor(50);
+ await expect(page.locator('.stage-count')).toHaveText(/^[1-3]$/);
   await page.locator('.stage-fade').evaluate(el=>el.getAnimations().forEach(animation=>animation.finish()));await expect(page.locator('.stage-fade')).toHaveCSS('opacity','1');
   const count=page.locator('.stage-count');await count.evaluate(el=>{const a=el.getAnimations()[0];a.pause();a.currentTime=320;});
   const layers=await count.evaluate(el=>{const layer=el.parentElement!,fade=document.querySelector('.stage-fade')!;return {sameParent:layer.parentElement===fade.parentElement,countZ:Number(getComputedStyle(layer).zIndex),fadeZ:Number(getComputedStyle(fade).zIndex),opacity:Number(getComputedStyle(el).opacity)};});
@@ -288,7 +290,7 @@ test('monitor independiente oculta letras y aplica estilos al tocar una tarjeta 
   await context.route('**/api/queue/1/lyrics-style',async route=>{f.state.queue[0].lyricsPreset=route.request().postDataJSON().preset;f.publish();await route.fulfill({json:f.state.queue[0]});});
   await context.route('**/api/queue/1/lyrics-sources',route=>route.fulfill({json:{options:[],defaultKey:null,selectedKey:null,mode:'auto',label:'Waiting',errors:[],optionsCount:0}}));
   await page.goto('/admin/lyrics');const stage=await context.newPage();await stage.goto('/stage');
-  await expect(page.getByText('Hay un Stage con una versión anterior',{exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'Descargar Stage actualizado',exact:true})).toHaveAttribute('href','/api/stage/launcher');
+  await expect(page.getByText('Hay un Stage con una versión anterior',{exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'Actualizar SingUp Light',exact:true})).toHaveAttribute('href','/setup');
   f.state.playback.stages[0].capabilities={lyricsVisibility:true,perSongStyle:true,safeSync:true};f.publish();await expect(page.getByText('Hay un Stage con una versión anterior',{exact:true})).toHaveCount(0);
   await expect(stage.locator('.stage-lyrics')).toBeVisible();await page.getByRole('button',{name:'Ocultar letra',exact:true}).click();await expect(stage.locator('.stage-lyrics')).toHaveCSS('opacity','0');
   await page.getByRole('button',{name:'Mostrar letra',exact:true}).click();await expect(stage.locator('.stage-lyrics')).toBeVisible();

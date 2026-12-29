@@ -303,16 +303,6 @@ def health():
     return {"ok": True, "app": "SingUp", "displayName": "SingUp", "stageProtocol": 1, "phase": "1", "workers": governor.snapshot()["workers"]}
 
 
-@app.get("/api/stage/launcher")
-def stage_launcher_download():
-    executable = ROOT / 'INICIO' / 'SingUp_stage.exe'
-    if not executable.is_file():
-        executable = ROOT / 'release' / 'SingUp_stage.exe'
-    if not executable.is_file():
-        raise HTTPException(404, 'El ejecutable actualizado todavía no está disponible en este servidor.')
-    return FileResponse(executable, filename='SingUp_stage.exe', media_type='application/octet-stream', headers={'Cache-Control':'no-store'})
-
-
 @app.get("/api/diagnostics")
 def diagnostics(_: None = Depends(require_admin)):
     with SessionLocal() as db:

@@ -17,7 +17,7 @@ def build():
         raise SystemExit("Node no está instalado.")
     args = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--windowed",
             "--name", "SingUp-Light", "--paths", str(ROOT / "apps/backend"),
-            "--collect-submodules", "app", "--collect-all", "uvicorn", "--collect-all", "yt_dlp",
+            "--hidden-import", "app.main", "--collect-all", "uvicorn", "--collect-all", "yt_dlp",
             "--collect-all", "imageio_ffmpeg", "--hidden-import", "sqlalchemy.sql.default_comparator"]
     if sys.platform == "darwin":
         args += ["--osx-bundle-identifier", "ar.singup.light"]
