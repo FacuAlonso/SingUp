@@ -10,7 +10,7 @@ def test_search_cache_key_normalizes_spacing_and_case():
 
 def test_expansion_shares_ranked_cache_and_keeps_channel_signals_ahead_of_titles(db_factory, monkeypatch):
     calls=[]
-    def provider(query,limit):
+    def provider(query,limit,mode="official"):
         calls.append((query,limit))
         return [{"videoId":f"video{i:06d}","title":"Official Video" if i==0 else "Song", "channel":"Artist" if i==19 else "Fan uploads", "channelVerified":i==19,"url":f"https://youtu.be/video{i:06d}","thumbnail":"test"} for i in range(limit)]
     monkeypatch.setattr(main,'search_videos',provider)

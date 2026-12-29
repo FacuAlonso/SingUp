@@ -16,7 +16,7 @@ Karaoke para llevar: una computadora ejecuta la aplicación, el control y la pan
 6. En Configuración, revisar la URL de pedidos para el QR; si hay VPN o varias interfaces, elegir la IP de la red Wi-Fi. En una instalación nueva se propone una dirección local.
 7. Mantener abierta la aplicación. Cerrarla detiene el servicio y su pantalla. No se necesitan un servidor ni un cliente Stage en otro equipo.
 
-Internet es necesario para las fuentes externas existentes. El software no incluye canciones, videos ni música de espera. Usar **Abrir música de espera** para acceder a la carpeta correcta. En Windows portable y en fuentes se lee `waiting-music` junto a la aplicación; también se conserva la lectura de `SingUp-data/waiting-music`. En macOS el botón abre `~/Library/Application Support/SingUp-Light/waiting-music`; se reconocen además carpetas existentes junto a la `.app`. Los originales permanecen en su ubicación. `SINGUP_WAITING_MUSIC_DIR` permite elegir una carpeta exclusiva. No se garantiza que todos los videos externos estén disponibles.
+Internet es necesario para las fuentes externas existentes. Se incluyen las cuatro pistas de espera de esta copia local como biblioteca predeterminada; no se incluyen videos ni canciones de la cola. En Windows quedan en `waiting-music` junto al ejecutable; en macOS la biblioteca incluida se lee desde los recursos de la app y se puede complementar desde la carpeta del botón. Usar **Abrir música de espera** para acceder a la carpeta correcta. En Windows portable y en fuentes se lee `waiting-music` junto a la aplicación; también se conserva la lectura de `SingUp-data/waiting-music`. En macOS el botón abre `~/Library/Application Support/SingUp-Light/waiting-music`; se reconocen además carpetas existentes junto a la `.app`. Los originales permanecen en su ubicación. `SINGUP_WAITING_MUSIC_DIR` permite elegir una carpeta exclusiva. No se garantiza que todos los videos externos estén disponibles.
 
 ## Si en macOS funciona la búsqueda pero falla la carga
 
@@ -54,4 +54,12 @@ npm run test:e2e
 
 ## Construir paquetes
 
-Instalar `requirements-build.txt`, ejecutar `npm ci` y `npm run build` en `apps/frontend` y luego `python scripts/build-light.py` desde la raíz. Construir en el sistema y arquitectura de destino. Los ZIP aparecen en `dist`. GitHub Actions construye Windows x64, macOS Apple Silicon e Intel y entrega los ZIP como artifacts privados en Actions. Los runners de macOS 26 están documentados por [GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). La compilación no sustituye la prueba física con el proyector.
+Instalar `requirements-build.txt`, ejecutar `npm ci` y `npm run build` en `apps/frontend` y luego `python scripts/build-light.py` desde la raíz. Construir en el sistema y arquitectura de destino. Los ZIP aparecen en `dist`. GitHub Actions construye Windows x64, macOS Apple Silicon e Intel y entrega los ZIP como artifacts en Actions. Los runners de macOS 26 están documentados por [GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). La compilación no sustituye la prueba física con el proyector.
+
+## QR y prioridad de búsqueda
+
+En el encabezado de Admin, **Mostrar QR / Ocultar QR** permite activar el QR durante las canciones, arriba a la derecha. También se puede guardar desde Configuración. El QR de bienvenida permanece disponible.
+
+En **Configuración → Búsqueda de canciones**, elegir **Oficiales y videoclips**, **Karaoke e instrumental** o **Relevancia de YouTube**, y guardar. Se aplica al control y a los dispositivos conectados. El modo karaoke busca pistas sin voz y mantiene la preparación de letras; los tiempos pueden ajustarse desde Admin. La selección prioriza resultados y no convierte ni elimina voces de un audio.
+
+Las cuatro pistas predeterminadas se mantienen explícitamente en Git; los demás archivos agregados a `waiting-music` siguen ignorados para no publicar bibliotecas nuevas por accidente.

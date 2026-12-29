@@ -82,3 +82,9 @@
 .stage-download-help button{background:#34283f;color:#fff;border:1px solid #a986b4;border-radius:8px;min-height:40px;padding:8px 16px;cursor:pointer;font:inherit}.stage-download-help .stage-download-note{font-size:13px;color:#d7c4dd}
 .stage-tools>a{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box;padding:10px 14px;border:1px solid #a986b4;border-radius:9px;color:#fff;background:#24172eea;text-decoration:none;font:600 14px system-ui}
 .stage-download-help :is(a,button,input):focus-visible,.stage-tools>a:focus-visible{outline:3px solid #f2c6e7;outline-offset:3px}
+
+/* QR stays above the video and away from the lower lyric boxes. */
+.stage>.stage-qr{z-index:8;pointer-events:none}
+.stage>.stage-qr[hidden]{display:none}
+.stage>.stage-qr.is-song{top:3vh;bottom:auto;right:2vw;max-width:clamp(110px,12vw,180px);gap:8px;padding:10px;border-radius:14px;background:#100b19d9;color:#fff;font-size:clamp(11px,1vw,16px);text-align:center}
+.stage>.stage-qr.is-song img,.stage>.stage-qr.is-song canvas{width:clamp(90px,9vw,150px);box-sizing:content-box;border-width:6px}

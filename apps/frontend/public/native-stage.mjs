@@ -24,7 +24,7 @@ export function installNativeStage({css,serverUrl,windowFullscreen=false}) {
   const countdownLayer=make('div','stage-countdown'),number=make('strong','stage-count');countdownLayer.append(number);countdownLayer.hidden=true;
   const moment=make('div','stage-moment');moment.append(make('span','stage-moment-label'),make('p','stage-wait-message'));content.append(moment);holding.append(atmosphere,content);
   stage.append(holding,countdownLayer);
-  const qr=make('div','stage-qr'),qrCanvas=make('canvas',''),qrLabel=make('span','','Preparando el QR…');qrCanvas.setAttribute('role','img');qrCanvas.setAttribute('aria-label','QR para pedir una canción');qrCanvas.hidden=true;qr.append(qrCanvas,qrLabel);holding.append(qr);
+  const qr=make('div','stage-qr'),qrCanvas=make('canvas',''),qrLabel=make('span','','Preparando el QR…');qrCanvas.setAttribute('role','img');qrCanvas.setAttribute('aria-label','QR para pedir una canción');qrCanvas.hidden=true;qr.append(qrCanvas,qrLabel);stage.append(qr);
   let qrKey=null;
   const endedCurtain=make('div','stage-ended-curtain');endedCurtain.hidden=true;endedCurtain.setAttribute('aria-hidden','true');stage.append(endedCurtain);
   let presentingSong=false,currentPlayback=null;
@@ -115,7 +115,8 @@ export function installNativeStage({css,serverUrl,windowFullscreen=false}) {
     // Once the song takes over, preparation must disappear immediately. Its
     // own 800 ms opacity transition must not bleed through the black reveal.
     holding.hidden=song;
-    qr.hidden=scene!=='welcome';
+    qr.hidden=!(scene==='welcome'||(song&&c.showQrDuringSongs));
+    qr.classList.toggle('is-song',song);
     if(qrKey!==c.requestUrl){qrKey=c.requestUrl;qrCanvas.hidden=true;qrCanvas.dataset.url='';qrLabel.textContent='Preparando el QR…';}
     if(qrData?.matrix?.length&&qrCanvas.dataset.url!==qrData.url){
       const matrix=qrData.matrix,scale=8;qrCanvas.width=qrCanvas.height=matrix.length*scale;

@@ -5,8 +5,8 @@ import {useSongSearch,type SearchVideo} from './useSongSearch';
 import {useVideoCheck} from './useVideoCheck';
 import type {QueueEntry} from './types';
 
-export function AdminRequests({queueCount}:{queueCount:number}){
-  const search=useSongSearch(),[query,setQuery]=useState(''),[singer,setSinger]=useState('Pedido por admin'),[selected,setSelected]=useState<SearchVideo|null>(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[added,setAdded]=useState('');
+export function AdminRequests({queueCount,searchMode}:{queueCount:number;searchMode?:string}){
+  const search=useSongSearch(searchMode),[query,setQuery]=useState(''),[singer,setSinger]=useState('Pedido por admin'),[selected,setSelected]=useState<SearchVideo|null>(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[added,setAdded]=useState('');
   const check=useVideoCheck(selected),lock=useRef(false);
   function find(event:FormEvent){event.preventDefault();setError('');setAdded('');void search.search(query);}
   async function add(event:FormEvent){

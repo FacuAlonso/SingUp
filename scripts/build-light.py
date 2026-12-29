@@ -31,6 +31,8 @@ def build():
         (ROOT / "scripts", "scripts"),
         (Path(node), "runtime"),
     ]
+    if sys.platform == "darwin":
+        resources.append((ROOT / "waiting-music", "waiting-music"))
     for source, destination in resources:
         args += ["--add-data", f"{source}{os.pathsep}{destination}"]
     args.append(str(ROOT / "desktop.py"))
@@ -46,6 +48,7 @@ def build():
         folder = output / "SingUp-Light"
         (folder / "portable.txt").write_text("Guardar los datos junto al ejecutable.\n", encoding="utf-8")
         shutil.copy2(ROOT / "README.md", folder / "LEEME.md")
+        shutil.copytree(ROOT / "waiting-music", folder / "waiting-music", dirs_exist_ok=True)
         artifact = f"SingUp-Light-Windows-{platform.machine()}"
         shutil.make_archive(str(output / artifact), "zip", output, "SingUp-Light")
         artifact += ".zip"

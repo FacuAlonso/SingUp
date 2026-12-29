@@ -18,4 +18,9 @@ dist/
 *.spec
 runtime/
 SingUp-data/
-/waiting-music/
+/waiting-music/*
+!/waiting-music/LEEME.txt
+!/waiting-music/HOST ENTRANCE BACKGROUND MUSIC FULL VERSION.mp3
+!/waiting-music/La Voz Argentina - Cortina musical completa.mp3
+!/waiting-music/Ocean-view.mp3
+!/waiting-music/Rising Star Theme - TOMER G Official Stadium Mix.mp3

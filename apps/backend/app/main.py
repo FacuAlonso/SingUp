@@ -29,7 +29,7 @@ from .discovery import start_discovery
 from .waiting_music import WaitingMusicLibrary
 from .runtime import RuntimeGovernor
 from .security import check_password, issue_token, require_admin
-from .youtube import extract_video_id, lookup_video, search_videos, prioritize_official
+from .youtube import extract_video_id, lookup_video, search_videos, prioritize_official, rank_results, search_query
 from .contracts import LyricsControlUpdate
 from .contracts import LRCLIBSourceImport, CustomLyricsImport, NormalizedLyrics
 from .lyrics import lrclib_text_search, lrclib_get, youtube_caption_candidates
@@ -440,19 +440,22 @@ def search(query: str, limit: int = 10):
             raise HTTPException(422, "Escribí al menos dos caracteres para buscar.")
         # Fetch in pools of twenty: the next expansion reuses the same cache,
         # and official channels can surface before the first ten are shown.
+        with SessionLocal() as db:
+            settings = db.get(StageSettings, 1)
+            mode = stage_settings_payload(settings)["searchMode"] if settings else "official"
         pool_size = min(100, ((limit + 19) // 20) * 20)
-        cache_key = f"youtube-v2:{pool_size}:" + hashlib.sha256(normalized.encode()).hexdigest()
+        cache_key = f"youtube-v3:{mode}:{pool_size}:" + hashlib.sha256(normalized.encode()).hexdigest()
         with search_locks[hash(cache_key) % len(search_locks)]:
             now = datetime.now(timezone.utc)
             with SessionLocal() as db:
                 cached = db.get(SearchCache, cache_key)
                 if cached and cached.expires_at.replace(tzinfo=timezone.utc) > now:
-                    return prioritize_official(json.loads(cached.results_json))[:limit]
-                legacy = db.get(SearchCache, normalized_search_query(query)) if limit == 10 else None
+                    return rank_results(json.loads(cached.results_json), mode)[:limit]
+                legacy = db.get(SearchCache, normalized_search_query(query)) if limit == 10 and mode == "official" else None
                 if legacy and legacy.expires_at.replace(tzinfo=timezone.utc) > now:
                     return prioritize_official(json.loads(legacy.results_json))[:limit]
             with search_slots:
-                results = prioritize_official(search_videos(query, pool_size))
+                results = rank_results(search_videos(search_query(query, mode), pool_size, mode=mode), mode)
             with SessionLocal() as db:
                 db.merge(SearchCache(normalized_query=cache_key, results_json=json.dumps(results), expires_at=now + timedelta(hours=24)))
                 db.commit()

@@ -579,3 +579,23 @@ test('botón alternativo de fullscreen refleja la salida de pantalla completa de
   await page.evaluate(()=>document.exitFullscreen());
   await expect(page.getByRole('button',{name:'Pantalla completa',exact:true})).toBeVisible();
 });
+
+
+test('QR de pedidos se muestra durante canciones sin depender de la bienvenida',async({page,context})=>{
+  await context.route('**/qr-fixture',route=>route.fulfill({contentType:'text/html',body:'<html><body></body></html>'}));
+  await page.goto('/qr-fixture');await page.evaluate(installLyricsEngine);
+  await page.evaluate(installNativeStage,{css,serverUrl:'http://127.0.0.1:5173'});
+  const s:any=state();Object.assign(s.playback,{view:'song',status:'PAUSED',positionMs:1500});
+  Object.assign(s.stage,{requestUrl:'http://192.168.1.20:8000/request',showQrDuringSongs:false});
+  const qr={url:s.stage.requestUrl,matrix:[[true,false,true],[false,true,false],[true,false,true]]};
+  const render=()=>page.evaluate(({s,qr})=>(window as any).__singupStage.render(s,10000,null,qr),{s,qr});
+  await render();await expect(page.locator('#singup-native .stage-qr')).toBeHidden();
+  s.stage.showQrDuringSongs=true;await render();
+  const card=page.locator('#singup-native .stage-qr');await expect(card).toBeVisible();
+  await expect(card.locator('canvas')).toBeVisible();await expect(card).toHaveClass(/is-song/);
+  await expect(page.locator('#singup-native .stage-holding')).toBeHidden();
+  const rect=await card.boundingBox();expect(rect!.y+rect!.height).toBeLessThan(400);
+  await page.screenshot({path:test.info().outputPath('song-request-qr.png')});
+  s.stage.showQrDuringSongs=false;await render();await expect(card).toBeHidden();
+  Object.assign(s.playback,{view:'welcome',activeEntry:null});await render();await expect(card).toBeVisible();
+});

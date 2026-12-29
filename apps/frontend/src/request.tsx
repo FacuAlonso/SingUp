@@ -24,7 +24,7 @@ export function RequestPage() {
   const [slide, setSlide] = useState(0);
   const [editing, setEditing] = useState(false);
   const [query, setQuery] = useState("");
-  const songSearch=useSongSearch();
+  const songSearch=useSongSearch(state.stage.searchMode);
   const {results,searched,searching}=songSearch;
   const [selected, setSelected] = useState<Video | null>(null);
   const videoCheck = useVideoCheck(selected);

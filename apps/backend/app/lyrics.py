@@ -31,9 +31,11 @@ def clean_title(value: str) -> str:
     """Keep the song's punctuation; remove only video packaging and quality tags."""
     from html import unescape
     value = unescape(value).replace("’", "'").replace("‘", "'")
-    packaging = r"(?i)\b(official|oficial|video|audio|lyrics?|letra|hd|hq|remaster(?:ed)?|visuali[sz]er|\d{3,4}p|[248]k|version oficial|live|en vivo|performance)\b"
+    packaging = r"(?i)\b(karaoke|instrumental|sin voz|sin voces|no vocals|backing track|official|oficial|video|audio|lyrics?|letra|hd|hq|remaster(?:ed)?|visuali[sz]er|\d{3,4}p|[248]k|version oficial|live|en vivo|performance)\b"
     value = re.sub(r"\([^)]*\)|\[[^]]*\]", lambda m: " " if re.search(packaging, m[0]) else m[0], value)
     value = re.sub(r"(?i)\s*[-|:]?\s*\b(?:official (?:music )?video|video oficial|official audio|lyric video|hd remastered|\d{4} remaster(?:ed)?|vevo)\b.*$", "", value)
+    value = re.sub(r"(?i)^\s*(?:karaoke|instrumental)(?: version)?\s*[-|:]\s*", "", value)
+    value = re.sub(r"(?i)\s+(?:[-|:]\s*)?(?:karaoke|instrumental|backing track|sin voces?|no vocals?)(?:\s+version)?\s*$", "", value)
     return " ".join(value.split()).strip(" -|:")
 
 

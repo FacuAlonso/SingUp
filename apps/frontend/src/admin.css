@@ -236,3 +236,5 @@
 .ops-pasted-check input{width:18px;height:18px;flex:0 0 18px}
 .ops-web-lyrics-link{display:inline-block;background:#233249;color:#b5ffe3;border:1px solid #63778b;border-radius:8px;padding:10px 14px;font-weight:700;text-decoration:none}
 .ops-web-lyrics-link:focus-visible{outline:3px solid #7aefc7;outline-offset:3px}
+
+@media(max-width:700px){.ops-header{flex-wrap:wrap;gap:8px}.ops-header-actions{flex-wrap:wrap;max-width:100%}}

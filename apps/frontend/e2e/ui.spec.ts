@@ -1131,3 +1131,23 @@ for(const [width,height] of [[1280,720],[1366,768],[1920,1080]])test("escritorio
   await expect(page.getByRole("button",{name:"▶ Reproducir",exact:true})).toBeInViewport({ratio:1});
 
 });
+
+
+test('QR en vivo y modos de búsqueda se controlan desde Admin',async({page,context})=>{
+  const f=await mock(context);desktopFixture(f);
+  await context.addInitScript(()=>sessionStorage.setItem('singup-admin-token','test'));
+  await page.goto('/admin');
+  await page.getByRole('button',{name:'Mostrar QR',exact:true}).click();
+  await expect.poll(()=>f.state.stage.showQrDuringSongs).toBe(true);
+  await expect(page.getByRole('button',{name:'Ocultar QR',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Configuración',exact:true}).click();
+  await expect(page.getByLabel('Mostrar QR también durante las canciones')).toBeChecked();
+  await page.getByLabel('Prioridad de resultados').selectOption('karaoke');
+  await page.getByRole('button',{name:'Guardar y aplicar en vivo',exact:true}).click();
+  await expect.poll(()=>f.state.stage.searchMode).toBe('karaoke');
+  await page.getByLabel('Prioridad de resultados').selectOption('relevance');
+  await page.getByRole('button',{name:'Guardar y aplicar en vivo',exact:true}).click();
+  await expect.poll(()=>f.state.stage.searchMode).toBe('relevance');
+  await page.getByRole('button',{name:'Ocultar QR',exact:true}).click();
+  await expect.poll(()=>f.state.stage.showQrDuringSongs).toBe(false);
+});

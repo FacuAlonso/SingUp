@@ -1,0 +1,7 @@
+Copiá acá tu música para la bienvenida, espera y cuenta regresiva.
+Se incluyen subcarpetas. La lista recorre los archivos en orden alfabético y vuelve a empezar.
+MP3, WAV, M4A, AAC, FLAC, OGG, OPUS, WMA, AIFF, APE y otros formatos comunes.
+Los formatos distintos de MP3 se preparan automáticamente en una caché; los originales no se modifican.
+Podés agregar o retirar archivos con el servidor abierto. Se detectan automáticamente.
+En Admin > Configuración podés actualizar la carpeta y revisar archivos que no pudieron prepararse.
+Si la carpeta queda vacía, la espera queda sin música.

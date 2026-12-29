@@ -233,8 +233,8 @@ export function StagePage() {
         {preparing&&<span className={lyricsReady?"stage-status ready":"stage-status loading"}>{lyricsReady?"Todo listo para cantar":"Preparando tu momento"}</span>}
         <div className="stage-moment"><span className="stage-moment-label">{countdown?"CANTAMOS EN":""}</span>{preparing&&!countdown&&<p className="stage-wait-message">{canStart?"Tu momento está por llegar":"La próxima canción va a ser la tuya"}</p>}</div>
       </div>
-      {!preparing&&<div className="stage-qr"><img src={"/api/request-qr?v="+encodeURIComponent(state.stage.requestUrl)} alt="Escaneá para pedir una canción"/><span>Escaneá y elegí tu canción</span></div>}
     </section>
+      {((!song&&!preparing)||(song&&state.stage.showQrDuringSongs))&&<div className={"stage-qr"+(song?" is-song":"")}><img src={"/api/request-qr?v="+encodeURIComponent(state.stage.requestUrl)} alt="Escaneá para pedir una canción"/><span>Escaneá y elegí tu canción</span></div>}
     {countdown&&<div className="stage-countdown"><CountdownNumber seconds={seconds} remainingMs={remaining}/></div>}
     {song && playerReady && segments.length>0 && <LyricsViewport segments={segments} time={lyricTime} frame={frame} preset={state.stage.lyricsPreset} visible={!active?.lyricsHidden} previewMs={manual?Infinity:state.stage.previewMs}/>}
     <aside className={"stage-lower-third"+(banner?" is-visible":"")} data-phase={bannerText.current?.phase} aria-label="Canción y artista" aria-hidden={!banner}><span className="stage-song-label">{bannerText.current?.phase==='outro'?'ESTÁS ESCUCHANDO':'AHORA SUENA'}</span><div className="stage-song-strip"><span className="stage-song-bars" aria-hidden="true"><i/><i/><i/><i/></span><div className="stage-song-copy"><strong className="stage-song-title">{bannerText.current?.title}</strong>{bannerText.current?.artist&&<span className="stage-song-artist">{bannerText.current.artist}</span>}</div></div></aside>

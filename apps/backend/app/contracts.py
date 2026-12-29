@@ -1,4 +1,5 @@
 from enum import StrEnum
+from typing import Literal
 from pydantic import BaseModel, Field
 
 LYRICS_PRESETS = ('flow', 'neon', 'cinema', 'minimal', 'spotlight', 'glass', 'outline', 'gradient', 'echo', 'concert', 'float', 'retro', 'zoom', 'orbit', 'impact', 'epic', 'bounce', 'tilt', 'rush', 'dream', 'slam', 'elastic', 'chromatic', 'whip', 'sticker', 'extrude', 'comet', 'portal', 'supernova', 'laser', 'phoenix', 'radiance', 'diamond', 'electric', 'zoom-close', 'zoom-wide', 'camera-pan', 'camera-drift', 'camera-depth', 'camera-breathe')
@@ -106,6 +107,8 @@ class PartySessionCreate(BaseModel):
 
 
 class StageSettingsUpdate(BaseModel):
+    searchMode: Literal["official", "karaoke", "relevance"] | None = None
+    showQrDuringSongs: bool | None = None
     lyricsPreset: str | None = Field(default=None, pattern=LYRICS_PRESET_PATTERN)
     previewMs: int | None = Field(default=None, ge=0, le=10000)
     colorLeadMs: int | None = Field(default=None, ge=0, le=3000)

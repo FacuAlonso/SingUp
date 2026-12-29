@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from .models import PlaybackState, QueueEntry, StageSettings, PlaybackReceipt, PartySession
 from .contracts import LYRICS_PRESETS
 
-DEFAULTS = dict(previewMs=3000, colorLeadMs=300, consecutiveGapMs=200,
+DEFAULTS = dict(searchMode="official", showQrDuringSongs=False, previewMs=3000, colorLeadMs=300, consecutiveGapMs=200,
                 waitSeconds=30, countdownSeconds=10, fadeMs=1500,
                 autoAdvance=True, allowWithoutLyrics=False,
                 waitingMusicUrl="/api/waiting-music", waitingVolume=0.10, countdownBeepVolume=0.18,

@@ -50,16 +50,33 @@ def official_priority(video: dict) -> int:
 
 
 def prioritize_official(results: list[dict]) -> list[dict]:
+    return rank_results(results, "official")
+
+
+KARAOKE = re.compile(r"\b(karaoke|instrumental|backing\s+track|sin\s+voz|sin\s+voces|no\s+vocals?|without\s+vocals?)\b", re.I)
+
+
+def rank_results(results: list[dict], mode: str = "official") -> list[dict]:
     unique = {}
     for video in results:
         unique.setdefault(video["videoId"], video)
-    return sorted(unique.values(), key=official_priority, reverse=True)
+    unique = list(unique.values())
+    if mode == "relevance":
+        return unique
+    def key(video):
+        karaoke = bool(KARAOKE.search(video.get("title", "") + " " + video.get("channel", "")))
+        return (karaoke if mode == "karaoke" else not karaoke, official_priority(video))
+    return sorted(unique, key=key, reverse=True)
 
 
-def search_videos(query: str, limit: int = 10) -> list[dict]:
+def search_query(query: str, mode: str) -> str:
+    return query + " karaoke" if mode == "karaoke" and not KARAOKE.search(query) else query
+
+
+def search_videos(query: str, limit: int = 10, mode: str = "official") -> list[dict]:
     backend = env("SINGUP_SEARCH_BACKEND", "yt_dlp").strip().lower()
     if backend == "yt_dlp":
-        return yt_dlp_search(query, limit)
+        return yt_dlp_search(query, limit, mode)
     if backend != "api":
         raise RuntimeError("SINGUP_SEARCH_BACKEND debe ser 'yt_dlp' o 'api'.")
     key = os.getenv("YOUTUBE_API_KEY")
@@ -76,10 +93,10 @@ def search_videos(query: str, limit: int = 10) -> list[dict]:
         if not next_token or next_token == token or not data.get("items"):
             break
         token = next_token
-    return prioritize_official(results)[:limit]
+    return rank_results(results, mode)[:limit]
 
 
-def yt_dlp_search(query: str, limit: int = 10) -> list[dict]:
+def yt_dlp_search(query: str, limit: int = 10, mode: str = "official") -> list[dict]:
     """Experimental unauthenticated discovery. It extracts metadata only; never downloads media."""
     try:
         from yt_dlp import YoutubeDL
@@ -97,4 +114,4 @@ def yt_dlp_search(query: str, limit: int = 10) -> list[dict]:
         if not video_id or not VIDEO_ID.fullmatch(video_id):
             continue
         results.append({"videoId": video_id, "url": f"https://www.youtube.com/watch?v={video_id}", "title": entry.get("title") or "Video de YouTube", "channel": entry.get("channel") or entry.get("uploader") or "YouTube", "channelVerified": entry.get("channel_is_verified") is True, "thumbnail": entry.get("thumbnail") or f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"})
-    return prioritize_official(results)
+    return rank_results(results, mode)
