@@ -1,5 +1,6 @@
 """Small native launcher with the API in this process and the existing web UI."""
 import logging
+import json
 import os
 from pathlib import Path
 import socket
@@ -49,6 +50,9 @@ def main():
     os.environ.setdefault("SINGUP_DISCOVERY_ENABLED", "0")
     port = int(os.environ.setdefault("SINGUP_PORT", "8000"))
     window = tk.Tk()
+    smoke_output = os.getenv("SINGUP_SMOKE_OUTPUT")
+    if smoke_output:
+        window.withdraw()
     window.title("SingUp Light")
     window.geometry("620x440")
     window.minsize(560, 410)
@@ -119,6 +123,21 @@ def main():
 
     def ready():
         if server.started:
+            if smoke_output:
+                try:
+                    with urllib.request.urlopen(base + "/api/health", timeout=5) as response:
+                        assert json.load(response)["ok"]
+                    with urllib.request.urlopen(base + "/api/state", timeout=5) as response:
+                        assert "playback" in json.load(response)
+                    for path in ("/admin", "/request", "/native-audio.html"):
+                        with urllib.request.urlopen(base + path, timeout=5) as response:
+                            assert "html" in response.read().decode().lower()
+                    result = {"ok": True}
+                except Exception as exc:
+                    result = {"ok": False, "error": str(exc)}
+                Path(smoke_output).write_text(json.dumps(result), encoding="utf-8")
+                window.after(0, close)
+                return
             for button in controls:
                 button.configure(state="normal")
             status.set("Listo. Abrí el proyector desde aquí o desde el control.")
@@ -127,6 +146,9 @@ def main():
             window.after(200, ready)
         else:
             status.set("No se pudo iniciar. Revisá desktop.log en la carpeta de datos.")
+            if smoke_output:
+                Path(smoke_output).write_text(json.dumps({"ok": False, "error": "Startup failed"}), encoding="utf-8")
+                window.after(0, close)
 
     def close():
         status.set("Cerrando…")
