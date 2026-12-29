@@ -47,6 +47,8 @@ class LocalStage:
                        f"http://127.0.0.1:{self.port}", "--data-dir", str(self.data)]
             if login:
                 command.append("--login")
+            if os.getenv("SINGUP_STAGE_HEADLESS") == "1":
+                command.append("--headless")
             self.data.mkdir(parents=True, exist_ok=True)
             with (self.data / "projector.log").open("a", encoding="utf-8") as log:
                 process = subprocess.Popen(command, cwd=self.root, stdin=subprocess.PIPE, stdout=log, stderr=log,

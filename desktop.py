@@ -131,7 +131,23 @@ def main():
                         assert "playback" in json.load(response)
                     for path in ("/admin", "/request", "/native-audio.html"):
                         with urllib.request.urlopen(base + path, timeout=5) as response:
-                            assert "html" in response.read().decode().lower()
+                            html = response.read().decode()
+                            assert "html" in html.lower()
+                        import re
+                        for asset in re.findall(r'(?:src|href)="(/assets/[^\"]+)"', html):
+                            with urllib.request.urlopen(base + asset, timeout=5) as response:
+                                assert response.status == 200
+                    if os.getenv("SINGUP_SMOKE_PROJECTOR") == "1":
+                        stage.open()
+                        until = time.monotonic() + 25
+                        while True:
+                            with urllib.request.urlopen(base + "/api/state", timeout=5) as response:
+                                playback = json.load(response)["playback"]
+                            if playback["stageConnected"] and playback["stageReady"]:
+                                break
+                            if time.monotonic() > until:
+                                raise RuntimeError("El proyector no se conectó: revisar projector.log")
+                            time.sleep(0.2)
                     result = {"ok": True}
                 except Exception as exc:
                     result = {"ok": False, "error": str(exc)}

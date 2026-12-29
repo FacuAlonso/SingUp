@@ -198,8 +198,8 @@ test('visores de letras retoman la línea actual tras diez segundos y reinician 
 test('countdown web deja el número encima del fade a negro',async({page,context})=>{
   await page.clock.install();const f=await mock(context);await fakeStageYoutube(context);
   await page.goto('/stage');await expect(page.locator('main.stage')).toBeVisible();
-  await page.clock.pauseAt(new Date());
-  Object.assign(f.state.playback,{activeEntry:song,status:'COUNTDOWN',view:'preparation',transitionAt:Date.now()/1000+2});f.state.stage.fadeMs=3000;f.publish();await page.clock.runFor(50);
+  const pausedAt=await page.evaluate(()=>Date.now()+1000);await page.clock.pauseAt(pausedAt);
+  Object.assign(f.state.playback,{activeEntry:song,status:'COUNTDOWN',view:'preparation',transitionAt:pausedAt/1000+2});f.state.stage.fadeMs=3000;f.publish();await page.clock.runFor(50);
  await expect(page.locator('.stage-count')).toHaveText(/^[1-3]$/);
   await page.locator('.stage-fade').evaluate(el=>el.getAnimations().forEach(animation=>animation.finish()));await expect(page.locator('.stage-fade')).toHaveCSS('opacity','1');
   const count=page.locator('.stage-count');await count.evaluate(el=>{const a=el.getAnimations()[0];a.pause();a.currentTime=320;});
