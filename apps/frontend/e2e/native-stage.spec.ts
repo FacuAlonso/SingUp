@@ -14,13 +14,19 @@ const css=['stage.css','stage-polish.css','lyrics-styles.css'].map(file=>readFil
 test('los 34 estilos desvanecen la salida y usan entrada propia o fade sin alterar el movimiento',async({page,context})=>{
   await context.route('**/native-all-fades',route=>route.fulfill({contentType:'text/html',body:'<html><body></body></html>'}));
   await page.goto('/native-all-fades');await page.evaluate(installLyricsEngine);await page.evaluate(installNativeStage,{css,serverUrl:'http://127.0.0.1:5173'});
+  // Inspect exact keyframes independently of renderer/IPC speed on CI.
+  await page.clock.install();const frozenAt=await page.evaluate(()=>Date.now()+60000);await page.clock.pauseAt(frozenAt);
   const s:any=state();Object.assign(s.playback,{status:'PAUSED',view:'song'});
   s.playback.activeEntry.lyrics.segments=[{id:'a',text:'Primera línea',startMs:1000,endMs:2000},{id:'b',text:'Y la que sigue',startMs:2000,endMs:3000},{id:'c',text:'Volvemos a cantar',startMs:9000,endMs:10000}];
+  const render=()=>page.evaluate(s=>{
+    (window as any).__singupStage.render(s,10000,null);
+    document.querySelector('#singup-native')!.getAnimations({subtree:true}).forEach(animation=>animation.pause());
+  },s);
   for(const [i,style] of lyricsStyles.entries()){
     s.stage.lyricsPreset=style.key;s.playback.activeEntry.id=100+i;s.playback.positionMs=1500;
-    await page.evaluate(s=>(window as any).__singupStage.render(s,10000,null),s);
+    await render();
     await page.locator('#singup-native .stage-lyric-presence').evaluate(el=>{el.getAnimations().forEach(a=>a.finish());const row=el.querySelector('.is-current')!;row.getAnimations().forEach(a=>{if(a.effect!.getTiming().iterations===Infinity){a.pause();a.currentTime=2000;}else a.finish();});});
-    s.playback.positionMs=2300;await page.evaluate(s=>(window as any).__singupStage.render(s,10000,null),s);
+    s.playback.positionMs=2300;await render();
     const entrance=await page.locator('#singup-native .is-current').evaluate(el=>{
       const animations=el.getAnimations(),fallback=animations.find(a=>!(a as CSSAnimation).animationName&&!(a as CSSTransition).transitionProperty&&a.effect?.getTiming().duration===220);
       const own=animations.some(a=>(a as CSSAnimation).animationName&&a.effect!.getTiming().iterations!==Infinity);
@@ -34,11 +40,11 @@ test('los 34 estilos desvanecen la salida y usan entrada propia o fade sin alter
     });
     expect(fade[0].opacity,style.name).toBeGreaterThan(.9);expect(fade[1].opacity,style.name).toBeGreaterThan(0);expect(fade[1].opacity).toBeLessThan(fade[0].opacity);expect(fade[2].opacity).toBe(0);expect(fade[2].transform).toBe(fade[0].transform);
     await page.locator('#singup-native .is-current').evaluate(el=>el.getAnimations().forEach(a=>{if(a.effect!.getTiming().iterations!==Infinity)a.finish();}));
-    s.playback.positionMs=4500;await page.evaluate(s=>(window as any).__singupStage.render(s,10000,null),s);
+    s.playback.positionMs=4500;await render();
     const presence=page.locator('#singup-native .stage-lyric-presence');
     const middle=await presence.evaluate(el=>{const a=el.getAnimations().find(a=>(a as CSSTransition).transitionProperty==='opacity')!;a.pause();a.currentTime=110;const value=Number(getComputedStyle(el).opacity);a.finish();return value;});
     expect(middle,style.name+' gap fade').toBeGreaterThan(0);expect(middle).toBeLessThan(1);await expect(presence).toHaveCSS('opacity','0');
-    s.playback.positionMs=6100;await page.evaluate(s=>(window as any).__singupStage.render(s,10000,null),s);
+    s.playback.positionMs=6100;await render();
     await expect(page.locator('#singup-native .is-current')).toHaveText('Volvemos a cantar');
     const own=await presence.evaluate(el=>el.classList.contains('is-own-entry'));
     if(own)await expect(presence).toHaveCSS('transition-duration','0s');
