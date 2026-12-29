@@ -58,18 +58,19 @@ async function connect(){
   if(!address)throw Error('No se pudo abrir el navegador de SingUp. Revisá data/stage-browser.log.');
   return chromium.connectOverCDP(address);
 }
-let socket,stagePage,musicPage,heartbeat,ownedBrowser,closing=false;
+let socket,stagePage,musicPage,heartbeat,ownedBrowser,ownedCdp,closing=false;
 async function finish(){
   if(closing)return;closing=true;socket?.close();
   clearInterval(heartbeat);
   if(musicPage&&!musicPage.isClosed())await musicPage.close().catch(()=>{});
   if(stagePage&&!stagePage.isClosed())await stagePage.close().catch(()=>{});
   // Light owns this dedicated browser. Closing the app releases its resources.
+  if(ownedCdp)await ownedCdp.send('Browser.close').catch(()=>{});
   if(ownedBrowser)await ownedBrowser.close().catch(()=>{});
   process.exit(0);
 }
 process.on('SIGINT',finish);process.on('SIGTERM',finish);
-process.stdin.resume();process.stdin.on('data',data=>{if(data.toString().includes('quit'))finish();});
+process.stdin.resume();process.stdin.on('data',data=>{if(data.toString().includes('quit'))finish();});process.stdin.on('end',finish);
 try{
   const browser=await connect(),context=browser.contexts()[0],cdp=await browser.newBrowserCDPSession();
   if(accountStatus){
@@ -80,8 +81,8 @@ try{
   const pageEvent=context.waitForEvent('page');
   await cdp.send('Target.createTarget',{url:login?'https://www.youtube.com/':'about:blank',newWindow:true});
   stagePage=await pageEvent;
-  if(!login)ownedBrowser=browser;
-  if(login){await stagePage.bringToFront();await log('Ventana de cuenta abierta. Inicio de sesión manual; no se leen cookies ni credenciales.');process.exit(0);}
+  ownedBrowser=browser;ownedCdp=cdp;
+  if(login){await stagePage.bringToFront();await log('Ventana de cuenta abierta. Inicio de sesión manual; no se leen cookies ni credenciales.');await new Promise(resolve=>browser.once('disconnected',resolve));process.exit(0);}
   const stageSession=await context.newCDPSession(stagePage);
   const {targetInfo}=await stageSession.send('Target.getTargetInfo');await stageSession.detach();
   const stageWindow=createStageWindowController(cdp,targetInfo.targetId);await stageWindow.refresh();
@@ -232,4 +233,5 @@ try{
     }
   }
   await finish();
-}catch(error){await log(error.stack||error.message);console.error('No se pudo abrir Stage: '+error.message);if(musicPage&&!musicPage.isClosed())await musicPage.close().catch(()=>{});if(ownedBrowser)await ownedBrowser.close().catch(()=>{});process.exit(1);}
+}catch(error){await log(error.stack||error.message);console.error('No se pudo abrir Stage: '+error.message);if(musicPage&&!musicPage.isClosed())await musicPage.close().catch(()=>{});if(ownedCdp)await ownedCdp.send('Browser.close').catch(()=>{});
+  if(ownedBrowser)await ownedBrowser.close().catch(()=>{});process.exit(1);}

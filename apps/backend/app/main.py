@@ -300,7 +300,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allo
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "app": "SingUp", "displayName": "SingUp", "stageProtocol": 1, "phase": "1", "workers": governor.snapshot()["workers"]}
+    return {"ok": True, "app": "SingUp", "displayName": "SingUp Light", "stageProtocol": 1, "phase": "1", "workers": {"configured": governor.policy.max_workers}}
 
 
 @app.get("/api/diagnostics")

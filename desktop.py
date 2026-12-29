@@ -124,20 +124,25 @@ def main():
     def ready():
         if server.started:
             if smoke_output:
+                operation = "/api/health"
                 try:
                     with urllib.request.urlopen(base + "/api/health", timeout=5) as response:
                         assert json.load(response)["ok"]
-                    with urllib.request.urlopen(base + "/api/state", timeout=5) as response:
+                    operation = "/api/state"
+                    with urllib.request.urlopen(base + "/api/state", timeout=10) as response:
                         assert "playback" in json.load(response)
                     for path in ("/admin", "/request", "/native-audio.html"):
+                        operation = path
                         with urllib.request.urlopen(base + path, timeout=5) as response:
                             html = response.read().decode()
                             assert "html" in html.lower()
                         import re
                         for asset in re.findall(r'(?:src|href)="(/assets/[^\"]+)"', html):
+                            operation = asset
                             with urllib.request.urlopen(base + asset, timeout=5) as response:
                                 assert response.status == 200
                     if os.getenv("SINGUP_SMOKE_PROJECTOR") == "1":
+                        operation = "projector"
                         stage.open()
                         until = time.monotonic() + 25
                         while True:
@@ -150,7 +155,7 @@ def main():
                             time.sleep(0.2)
                     result = {"ok": True}
                 except Exception as exc:
-                    result = {"ok": False, "error": str(exc)}
+                    result = {"ok": False, "error": f"{operation}: {exc}"}
                 Path(smoke_output).write_text(json.dumps(result), encoding="utf-8")
                 window.after(0, close)
                 return

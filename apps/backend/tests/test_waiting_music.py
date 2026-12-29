@@ -42,7 +42,11 @@ def test_common_formats_are_served_as_browser_audio_and_originals_preserved(tmp_
     assert cached.payload()["tracks"]==state["tracks"]
 
 
-def test_recursive_playlist_refresh_preserves_current_position_and_skips_bad_files(tmp_path,audio):
+def test_recursive_playlist_refresh_preserves_current_position_and_skips_bad_files(tmp_path,audio,monkeypatch):
+    # A one-second fixture can end while FFmpeg runs on a busy CI machine.
+    # Test preserving the cursor independently of conversion wall-clock time.
+    from types import SimpleNamespace
+    monkeypatch.setattr("app.waiting_music.time", SimpleNamespace(time=lambda:1000.0))
     folder=tmp_path/"waiting-music";(folder/"subcarpeta").mkdir(parents=True)
     encode(audio,folder/"B.mp3")
     encode(audio,folder/"subcarpeta"/"C.MP3")
@@ -56,8 +60,7 @@ def test_recursive_playlist_refresh_preserves_current_position_and_skips_bad_fil
     library.epoch_ms-=300
     encode(audio,folder/"A.mp3");library.refresh()
     state=library.payload()
-    import time
-    selected,pos=library.current(state["tracks"],state["epochMs"],round(time.time()*1000))
+    selected,pos=library.current(state["tracks"],state["epochMs"],1000000)
     assert selected["id"]==current["id"] and pos>=300
     (folder/"B.mp3").unlink();library.refresh()
     assert library.file(current["id"]) is None
