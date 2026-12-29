@@ -229,7 +229,7 @@ export function StagePage() {
       <div className="stage-atmosphere" aria-hidden="true">{Array.from({length:10},(_,i)=><i className="stage-light" key={i} style={{"--i":i} as React.CSSProperties}/>)}</div>
       <div className="stage-holding-content" key={preparing?active?.id:"welcome"}>
         <span className="stage-sparkles">✦　♡　✦</span><p className="stage-eyebrow">{preparing?"TU MOMENTO SE ACERCA":"HOY CANTAMOS JUNTOS"}</p>
-        <h1 className={!preparing?"stage-welcome-title":undefined}>{preparing?active?.title:<><span className="stage-welcome-prefix">Cumple de </span><span className="stage-welcome-name">Caro</span></>}</h1><h2>{preparing?active?.singer:"Una noche para cantar juntos"}</h2>
+        <h1 className={!preparing?"stage-welcome-title":undefined}>{preparing?active?.title:<><span className="stage-welcome-name">SingUp</span></>}</h1><h2>{preparing?active?.singer:"Una noche para cantar juntos"}</h2>
         {preparing&&<span className={lyricsReady?"stage-status ready":"stage-status loading"}>{lyricsReady?"Todo listo para cantar":"Preparando tu momento"}</span>}
         <div className="stage-moment"><span className="stage-moment-label">{countdown?"CANTAMOS EN":""}</span>{preparing&&!countdown&&<p className="stage-wait-message">{canStart?"Tu momento está por llegar":"La próxima canción va a ser la tuya"}</p>}</div>
       </div>

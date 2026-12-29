@@ -128,7 +128,7 @@ export function installNativeStage({css,serverUrl,windowFullscreen=false}) {
     text('.stage-eyebrow',error?'LA FIESTA SIGUE':preparing?'TU MOMENTO SE ACERCA':'HOY CANTAMOS JUNTOS');
     const title=holding.querySelector('h1'),welcome=!preparing&&!error;
     if(welcome){
-      if(!title.classList.contains('stage-welcome-title')){title.className='stage-welcome-title';title.replaceChildren(make('span','stage-welcome-prefix','Cumple de '),make('span','stage-welcome-name','Caro'));}
+      if(!title.classList.contains('stage-welcome-title')){title.className='stage-welcome-title';title.replaceChildren(make('span','stage-welcome-name','SingUp'));}
     }else{title.className='';text('h1',error?'Una pequeña pausa':active.title);}
     text('h2',error?'Enseguida seguimos con más música':preparing?active.singer:'Una noche para cantar juntos');
     const status=holding.querySelector('.stage-status');status.hidden=!preparing;

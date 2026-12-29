@@ -479,7 +479,7 @@ test('bienvenida nativa: título de fiesta sin cuenta regresiva',async({page,con
   await page.evaluate(installNativeStage,{css,serverUrl:'http://127.0.0.1:5173'});
   const s=state();s.playback.status='IDLE';s.playback.view='welcome';
   await page.evaluate(({s})=>(window as any).__singupStage.render(s,10000,null),{s});
-  await expect(page.locator('#singup-native h1')).toHaveText('Cumple de Caro');
+  await expect(page.locator('#singup-native h1')).toHaveText('SingUp');
   await expect(page.locator('#singup-native .stage-countdown')).not.toBeVisible();
   await page.screenshot({path:'test-results/native-welcome.png',animations:'disabled'});
 });

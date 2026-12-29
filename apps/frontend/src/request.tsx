@@ -74,13 +74,13 @@ export function RequestPage() {
   const liveReceipt = receipt ? state.queue.find(entry => entry.id === receipt.id) : null;
   const header = <header className="rq-header"><a href="/request" className="rq-wordmark" aria-label="SingUp inicio"><Icon name="mic" />SingUp<span className="rq-dot">.</span></a>
     {step === "search" && <button className="rq-button rq-secondary rq-profile" onClick={() => { setDraftName(name); setEditing(true); setStep("name"); setError(""); }}><Icon name="user" /><span>{name}</span><span className="rq-profile-edit">Cambiar</span></button>}
-    {step !== "search" && <span className="rq-header-note">KARAOKE · CARO</span>}
+    {step !== "search" && <span className="rq-header-note">SINGUP · KARAOKE</span>}
   </header>;
 
   return <main className="rq-page"><div className="rq-shell">{header}
     {storageNotice && <p className="rq-notice" role="status">{storageNotice}</p>}
     {step === "name" && <section className="rq-welcome">
-      <div className="rq-event-label">CUMPLE DE CARO <span aria-hidden="true">✦</span></div>
+      <div className="rq-event-label">SINGUP · KARAOKE <span aria-hidden="true">✦</span></div>
       <div className="rq-ticket-art" aria-hidden="true"><Icon name="mic" /></div>
       <h1>{editing ? "¿Cómo te llamamos?" : "¡A cantar y brillar!"}</h1>
       <p className="rq-lead">{editing ? "Los próximos pedidos llevarán este nombre." : "Primero, decinos tu nombre. Después elegimos el temazo."}</p>
@@ -91,7 +91,7 @@ export function RequestPage() {
     </section>}
     {step === "tutorial" && <section className="rq-tutorial"><div className="rq-section-heading"><span className="rq-kicker">ASÍ DE FÁCIL</span><span>Paso {slide + 1} de 3</span></div><div className="rq-tutorial-art" aria-hidden="true"><Icon name={slides[slide].icon} /><span>0{slide + 1}</span></div><h1>{slides[slide].title}</h1><p className="rq-lead">{slides[slide].text}</p><div className="rq-steps" aria-label={`Paso ${slide + 1} de 3`}>{slides.map((_, index) => <i key={index} className={index === slide ? "is-current" : ""} />)}</div><button className="rq-button rq-primary" onClick={() => slide === 2 ? finishTutorial() : setSlide(slide + 1)}>{slide === 2 ? "Elegir mi canción" : "Siguiente"}<Icon name="arrow" /></button><button className="rq-button rq-secondary" onClick={finishTutorial}>Omitir tutorial</button></section>}
     {step === "search" && <>
-      <section className="rq-search-intro"><div className="rq-event-label">LA PLAYLIST LA ARMAMOS ENTRE TODOS <span aria-hidden="true">✦</span></div><h1>Cumple de <em>Caro</em><span aria-hidden="true">✧</span></h1><p className="rq-lead">Una noche para cantar a todo volumen.</p></section>
+      <section className="rq-search-intro"><div className="rq-event-label">LA PLAYLIST LA ARMAMOS ENTRE TODOS <span aria-hidden="true">✦</span></div><h1><em>SingUp</em><span aria-hidden="true">✧</span></h1><p className="rq-lead">Una noche para cantar a todo volumen.</p></section>
       <section className="rq-search-card" aria-labelledby="search-title"><h2 id="search-title">¿Qué querés cantar?</h2><form onSubmit={search}><label htmlFor="song-query">Canción, artista o link de YouTube</label><div className="rq-input-wrap"><Icon name="search" /><input ref={input} id="song-query" type="search" maxLength={500} placeholder="Buscá ese temazo…" autoComplete="off" enterKeyHint="search" value={query} onChange={event => setQuery(event.target.value)} /></div><button className="rq-button rq-primary" disabled={!query.trim() || searching}>{searching ? "Buscando canciones…" : "Buscar canción"}{searching ? <span className="rq-spinner" aria-hidden="true" /> : <Icon name="arrow" />}</button></form></section>
       {!selected && (error||songSearch.error) && <p className="rq-notice rq-error" role="alert">{error||songSearch.error}</p>}
       {searching && <p className="rq-feedback" role="status">Estamos buscando versiones para vos…</p>}

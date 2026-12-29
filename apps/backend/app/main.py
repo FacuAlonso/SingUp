@@ -294,7 +294,7 @@ async def lifespan(app: FastAPI):
     await asyncio.gather(*tasks, return_exceptions=True)
 
 
-app = FastAPI(title="SingUp", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="SingUp", version="0.2.1", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
 
 

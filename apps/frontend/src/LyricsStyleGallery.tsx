@@ -5,6 +5,8 @@ import {LyricsViewport} from './LyricsViewport';
 import {lyricFrame} from '../shared/lyrics.mjs';
 import {lyricsStyles} from './lyricsStyles';
 import {useFavoriteLyricsStyles} from './useFavoriteLyricsStyles';
+import './stage.css';
+import './stage-polish.css';
 import './lyrics-styles.css';
 
 const sample=[{id:'one',text:'Esta noche vamos a brillar',startMs:1000,endMs:3000},{id:'two',text:'Cantá conmigo una vez más',startMs:3000,endMs:5000},{id:'three',text:'Que la música nos lleve',startMs:5000,endMs:7000}];

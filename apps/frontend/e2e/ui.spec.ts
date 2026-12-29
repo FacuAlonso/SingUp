@@ -13,12 +13,29 @@ const audioBytes=testAudio();
 
 const song = {id:1,youtubeId:"abcdefghijk",youtubeUrl:"https://www.youtube.com/watch?v=abcdefghijk",title:"Una canción para la fiesta",channel:"Artista",singer:"Caro",guestName:"Caro",preparationStatus:"READY_WITH_LYRICS",preparationMessage:"Letras listas",lyricsOffsetMs:0,disposition:"ACTIVE",lyrics:{globalOffsetMs:0,segments:[{id:"a",text:"Esta es la primera línea",startMs:10000,endMs:12000},{id:"b",text:"Y esta es la siguiente",startMs:12000,endMs:14000}]}};
 
+test('preview de estilos conserva geometría al abrir Admin directamente',async({page,context})=>{
+  const f=await mock(context);desktopFixture(f);
+  await context.addInitScript(()=>sessionStorage.setItem('singup-admin-token','test'));
+  await page.goto('/admin');
+  await page.getByRole('button',{name:/Estilo:.*Ver galería/}).click();
+  const gallery=page.getByRole('dialog',{name:'Estilo global de letras'});
+  await expect(gallery.locator('.ops-style-demo')).toHaveCount(34);
+  const invalid=await gallery.locator('.ops-style-demo').evaluateAll(cards=>cards.flatMap(card=>{
+    const viewport=card.querySelector('.stage-lyrics')!,row=card.querySelector('.is-current')!;
+    const style=getComputedStyle(viewport),line=getComputedStyle(row),rect=viewport.getBoundingClientRect(),preview=card.getBoundingClientRect();
+    return style.position!=='absolute'||!Number.isFinite(parseFloat(style.getPropertyValue('--line-height')))||parseFloat(line.height)<=0||rect.width>preview.width||rect.height>preview.height
+      ?[viewport.className]:[];
+  }));
+  expect(invalid).toEqual([]);
+  await page.screenshot({path:test.info().outputPath('admin-style-preview.png')});
+});
+
 function desktopFixture(f:any){
   const tracks=[['Don','Miranda!'],['Cupido','TINI'],['LALALA','Lali'],['Cruel Summer','Taylor Swift'],['Disciplina','Lali'],['La Triple T','TINI'],['Espresso','Sabrina Carpenter'],['En la ciudad','Emilia']];
   const lines=['Hoy las luces nos invitan a cantar','La noche recién empieza','Cada voz encuentra su lugar','Y el escenario vuelve a brillar'];
   const lyrics={globalOffsetMs:0,segments:Array.from({length:40},(_,i)=>({id:'desktop-'+i,text:lines[i%lines.length],startMs:10000+i*3000,endMs:13000+i*3000}))};
   f.state.queue=Array.from({length:24},(_,i)=>({...song,id:i+1,title:tracks[i%tracks.length][1]+' - '+tracks[i%tracks.length][0],songTitle:tracks[i%tracks.length][0],songArtist:tracks[i%tracks.length][1],singer:['Facu','Caro','Julieta'][i%3],preparationStatus:i%7===4?'SEARCHING_LYRICS':'READY_WITH_LYRICS',lyrics,lyricsMode:'auto',lyricsRevision:0,lyricsOffsetMs:-350,lyricsSelection:{label:'LRCLIB · '+tracks[i%tracks.length][1],mode:'auto',selectedKey:'test',needsReview:false,optionsCount:1}}));
-  f.state.party.name='Cumple de Caro';
+  f.state.party.name='SingUp';
   Object.assign(f.state.playback,{activeEntry:f.state.queue[0],status:'PLAYING',view:'song',positionMs:45000,observedAtMs:Date.now(),durationMs:240000,stageConnected:true,stageReady:true,stages:[{id:'desktop-stage',ready:true,error:null}]});
 }
 
@@ -699,7 +716,7 @@ for(const width of [320,390,768]) test("mobile pedido y nombre recordado "+width
   await page.getByLabel("Tu nombre o apodo").fill("Julieta");
   await page.getByRole("button",{name:"Vamos a cantar"}).click();
   await page.getByRole("button",{name:"Omitir tutorial"}).click();
-  await expect(page.getByRole("heading",{name:"Cumple de Caro"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"SingUp"})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   await page.screenshot({path:"test-results/request-"+width+".png",fullPage:true});
   await page.getByLabel("Canción, artista o link de YouTube").fill("mi canción");
@@ -731,7 +748,7 @@ test("Admin opera Stage: primer play, seek, pausa y bienvenida",async({page,cont
     }};window.onYouTubeIframeAPIReady();
   `}));
   const stage=await context.newPage();await stage.setViewportSize({width:1600,height:900});await stage.goto("/stage");
-  await expect(stage.getByRole("heading",{name:"Cumple de Caro"})).toBeVisible();
+  await expect(stage.getByRole("heading",{name:"SingUp"})).toBeVisible();
   await expect(stage.getByRole("button",{name:"Activar pantalla y audio"})).not.toBeVisible();
   await page.setViewportSize({width:1440,height:1000});await page.goto("/admin");
   await expect(page.getByText("Pantallas activas: 1",{exact:false})).toBeVisible();
@@ -746,7 +763,7 @@ test("Admin opera Stage: primer play, seek, pausa y bienvenida",async({page,cont
   await page.getByRole("button",{name:"Ⅱ Pausar",exact:true}).click();
   await expect(page.locator(".ops-panel-title").first()).toContainText("Pausada");
   await page.getByRole("button",{name:"Pantalla de bienvenida",exact:true}).click();
-  await expect(stage.getByRole("heading",{name:"Cumple de Caro"})).toBeVisible();
+  await expect(stage.getByRole("heading",{name:"SingUp"})).toBeVisible();
   expect(f.commands.map(c=>c.command)).toEqual(["play","seek","pause","welcome"]);
   await page.getByRole("button",{name:"Configuración",exact:true}).click();
   await page.getByLabel("Mostrar letras antes del cue (ms)").fill("2500");
@@ -774,7 +791,7 @@ test("la precarga lenta de YouTube no borra la posición recuperada",async({page
     }};window.onYouTubeIframeAPIReady();
   `}));
   await page.goto("/stage");
-  await expect(page.getByRole("heading",{name:"Cumple de Caro"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"SingUp"})).toBeVisible();
   await expect.poll(()=>f.reports.filter(r=>r.type==="stage.progress").length).toBeGreaterThan(0);
   expect(f.reports.filter(r=>r.type==="stage.progress").every(r=>r.positionMs===42000)).toBeTruthy();
 });
@@ -892,7 +909,7 @@ test("dos admins independientes y tres Stages reciben los mismos controles",asyn
     expect(f.state.playback.status).toBe("PLAYING");
     for(const stage of [stageB,stageC])await expect.poll(()=>stage.evaluate(()=>(window as any).__yt?.playing)).toBe(true);
     await adminB.getByRole("button",{name:"Pantalla de bienvenida",exact:true}).click();
-    for(const stage of [stageB,stageC])await expect(stage.getByRole("heading",{name:"Cumple de Caro"})).toBeVisible();
+    for(const stage of [stageB,stageC])await expect(stage.getByRole("heading",{name:"SingUp"})).toBeVisible();
   }finally{await other.close();}
 });
 
