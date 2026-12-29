@@ -554,7 +554,10 @@ def test_ended_archives_once_and_advances(db_factory):
                 revision=state.revision
             event={"type":"stage.progress","entryId":1,"revision":revision,"positionMs":180000,"durationMs":180000,"ended":True}
             stage.send_json(event)
-            snap=receive(stage,"state.snapshot")["payload"]
+            # The clock may have queued an older snapshot. A pong confirms that
+            # this progress event was handled before reading canonical state.
+            flush(stage)
+            snap=client.get("/api/state").json()
             stage.send_json(event)
             flush(stage)
             assert snap["playback"]["activeEntry"]["id"]==2
