@@ -491,13 +491,18 @@ test('el número nativo permanece sobre el fade a negro durante el countdown fin
 test('beeps reales de Web Audio: un pulso por número y silencio mientras carga',async({page,context})=>{
   await context.route('**/native-sound',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body></body></html>'}));
   await page.goto('/native-sound');
-  await page.evaluate(()=>{
+  await page.evaluate(async()=>{
+    // Device startup can exceed the deliberately short stale-pulse window on
+    // virtual Intel Macs. Exercise real oscillators after audio is ready;
+    // delayed activation and discarded pulses are covered by the unit tests.
+    const ReadyAudio=window.AudioContext,ready=new ReadyAudio();await ready.resume();
     (window as any).__beepStarts=0;
     const create=AudioContext.prototype.createOscillator;
     AudioContext.prototype.createOscillator=function(){
       const oscillator=create.call(this),start=oscillator.start.bind(oscillator);
       oscillator.start=(when?:number)=>{(window as any).__beepStarts++;start(when);};return oscillator;
     };
+    (window as any).AudioContext=function(){return ready;};
   });
   await page.evaluate(installCountdownSound);
   const pulse={active:true,entryId:1,seconds:3,remainingMs:3000,phase:'COUNTDOWN',volume:.18};
