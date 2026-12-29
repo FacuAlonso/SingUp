@@ -46,6 +46,8 @@ jobs:
         working-directory: apps/frontend
       - run: python scripts/build-light.py
       - run: python scripts/smoke-package.py
+        env:
+          SINGUP_SMOKE_PROJECTOR: '1'
       - uses: actions/upload-artifact@v4
         with:
           name: SingUp-Light-${{ matrix.name }}
