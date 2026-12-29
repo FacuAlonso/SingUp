@@ -33,5 +33,14 @@ export const lyricsStyles:{key:LyricsPreset;name:string;group:string;detail:stri
   {key:'phoenix',name:'Fénix',group:'Resplandor',detail:'La frase asciende envuelta en luz ámbar y coral'},
   {key:'radiance',name:'Halo',group:'Resplandor',detail:'Núcleo blanco, resplandor violeta y aura que respira'},
   {key:'diamond',name:'Diamante',group:'Resplandor',detail:'Relieve de hielo y transición continua, sin golpes'},
-  {key:'electric',name:'Voltaje',group:'Resplandor',detail:'Impacto elástico con luz lima y contraluz violeta'}
+  {key:'electric',name:'Voltaje',group:'Resplandor',detail:'Impacto elástico con luz lima y contraluz violeta'},
+  {key:'zoom-close',name:'Primer plano',group:'Grandes',detail:'Acercamiento lento, tipografía gruesa y letras protagonistas'},
+  {key:'zoom-wide',name:'Zoom amplio',group:'Grandes',detail:'La frase crece con un recorrido de cámara amplio y continuo'},
+  {key:'camera-pan',name:'Barrido suave',group:'Grandes',detail:'Movimiento horizontal lento con letras grandes y estables'},
+  {key:'camera-drift',name:'Deriva',group:'Grandes',detail:'Cámara en diagonal con un acercamiento suave'},
+  {key:'camera-depth',name:'Profundidad',group:'Grandes',detail:'Perspectiva sutil y avance hacia la cámara'},
+  {key:'camera-breathe',name:'Respiración XL',group:'Grandes',detail:'Expansión pausada, serif grande y movimiento tranquilo'}
 ];
+
+export const largeLyricsPresets:LyricsPreset[]=['zoom', 'zoom-close', 'zoom-wide', 'camera-pan', 'camera-drift', 'camera-depth', 'camera-breathe'];
+export const prioritizedLyricsStyles=[...lyricsStyles].sort((a,b)=>Number(largeLyricsPresets.includes(b.key))-Number(largeLyricsPresets.includes(a.key)));

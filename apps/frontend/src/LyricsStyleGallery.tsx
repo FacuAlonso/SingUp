@@ -3,7 +3,7 @@ import type {LyricsPreset} from './types';
 import {defaults} from './types';
 import {LyricsViewport} from './LyricsViewport';
 import {lyricFrame} from '../shared/lyrics.mjs';
-import {lyricsStyles} from './lyricsStyles';
+import {lyricsStyles,prioritizedLyricsStyles,largeLyricsPresets} from './lyricsStyles';
 import {useFavoriteLyricsStyles} from './useFavoriteLyricsStyles';
 import './stage.css';
 import './stage-polish.css';
@@ -26,7 +26,7 @@ export function LyricsStyleGallery({value,title,onChoose,onClose,liveApply=true}
   const dialog=useRef<HTMLDialogElement>(null),lock=useRef(false);
   const [selected,setSelected]=useState(value),[hover,setHover]=useState<LyricsPreset|null>(null),[group,setGroup]=useState('Todos'),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const {favorites,toggle,warning}=useFavoriteLyricsStyles();
-  const visible=lyricsStyles.filter(style=>group==='Todos'||(group==='Favoritos'?favorites.includes(style.key):style.group===group));
+  const visible=prioritizedLyricsStyles.filter(style=>group==='Todos'||(group==='Grandes'?largeLyricsPresets.includes(style.key):group==='Favoritos'?favorites.includes(style.key):style.group===group));
   useEffect(()=>{const overflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.current?.showModal();return()=>{document.body.style.overflow=overflow;dialog.current?.close();};},[]);
   useEffect(()=>setSelected(value),[value]);
   const effective=selected;
@@ -36,7 +36,7 @@ export function LyricsStyleGallery({value,title,onChoose,onClose,liveApply=true}
   }
   return <dialog ref={dialog} className="ops-card ops-style-gallery" aria-labelledby="style-gallery-title" onCancel={onClose}>
     <header><div><span className="ops-kicker">ESTILO GLOBAL / TODAS LAS CANCIONES</span><h2 id="style-gallery-title">{title}</h2><p>{liveApply?'Tocá una tarjeta para aplicar el estilo en vivo a Stage. Pasá el mouse para ver la animación de ejemplo.':'Pasá el mouse o enfocá una tarjeta para ver su animación. Elegí y aplicá cuando quieras.'}</p></div><button type="button" onClick={onClose} aria-label="Cerrar estilos de letras">Cerrar ×</button></header>
-    <div className="ops-style-filters" aria-label="Familias de estilos">{['Todos','Favoritos','Resplandor','Videoclip','Épicos','Energéticos','Suaves','Clásicos'].map(item=><button type="button" key={item} aria-label={item==='Favoritos'?'Ver estilos favoritos':undefined} aria-pressed={group===item} onClick={()=>setGroup(item)}>{item==='Favoritos'?'★ Favoritos ('+favorites.length+')':item}</button>)}</div>
+    <div className="ops-style-filters" aria-label="Familias de estilos">{['Todos','Grandes','Favoritos','Resplandor','Videoclip','Épicos','Energéticos','Suaves','Clásicos'].map(item=><button type="button" key={item} aria-label={item==='Favoritos'?'Ver estilos favoritos':undefined} aria-pressed={group===item} onClick={()=>setGroup(item)}>{item==='Favoritos'?'★ Favoritos ('+favorites.length+')':item}</button>)}</div>
     {warning&&<p className="ops-favorite-note" role="status">{warning}</p>}
     <div className="ops-style-grid">{visible.map(style=><LyricsStyleCard key={style.key} style={style} selected={effective===style.key} running={hover===style.key} disabled={busy} favorite={favorites.includes(style.key)} onHover={setHover} onFavorite={()=>toggle(style.key)} onChoose={()=>liveApply?void apply(style.key,false):setSelected(style.key)}/>)}</div>
     {!visible.length&&<p className="ops-favorite-empty">Todavía no tenés favoritos. Tocá ☆ en los estilos que te gusten.</p>}

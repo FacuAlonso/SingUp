@@ -26,8 +26,9 @@ def ffmpeg_executable():
 
 
 class WaitingMusicLibrary:
-    def __init__(self, folder: Path, cache: Path):
+    def __init__(self, folder: Path, cache: Path, extra_folders=()):
         self.folder, self.cache = folder.resolve(), cache.resolve()
+        self.folders = tuple(dict.fromkeys([self.folder, *(Path(path).resolve() for path in extra_folders)]))
         self._lock = threading.RLock()
         self._scan_lock = threading.Lock()
         self._stop = threading.Event()
@@ -37,6 +38,13 @@ class WaitingMusicLibrary:
         self.epoch_ms, self.revision = 0, 0
         self._paused_at_ms = None
         self.scanning, self.processing, self.requested = False, None, True
+
+    def _relative(self, file):
+        for index, folder in enumerate(self.folders):
+            if file.is_relative_to(folder):
+                relative = file.relative_to(folder).as_posix()
+                return relative if index == 0 else f"{folder.parent.name}/{relative}"
+        raise ValueError("Archivo fuera de las carpetas de música")
 
     def start(self):
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -130,7 +138,7 @@ class WaitingMusicLibrary:
 
     def _prepare(self, file, signature):
         stat = file.stat()
-        relative = file.relative_to(self.folder).as_posix()
+        relative = self._relative(file)
         identity = hashlib.sha256(f"{relative}:{stat.st_size}:{stat.st_mtime_ns}".encode()).hexdigest()[:24]
         target = file if file.suffix.lower() == ".mp3" else self.cache / (identity+".mp3")
         metadata = self.cache / (identity+".json")
@@ -176,18 +184,18 @@ class WaitingMusicLibrary:
             self.cache.mkdir(parents=True, exist_ok=True)
             with self._lock:
                 self.requested = False
-            files = sorted((file for file in self.folder.rglob("*") if file.is_file()
-                and file.suffix.lower() in EXTENSIONS and file.resolve().is_relative_to(self.folder)),
-                key=lambda file: file.relative_to(self.folder).as_posix().casefold())
+            files = sorted({file.resolve() for folder in self.folders if folder.is_dir()
+                for file in folder.rglob("*") if file.is_file() and file.suffix.lower() in EXTENSIONS
+                and file.resolve().is_relative_to(folder)}, key=lambda file: self._relative(file).casefold())
             tracks, errors = [], []
             # Keep known tracks playing while new files are prepared.
-            existing = {file.relative_to(self.folder).as_posix() for file in files}
+            existing = {self._relative(file) for file in files}
             known = [row for row in self.tracks if row["file"] in existing]
             self._publish(known, [], True)
             for file in files:
                 if self._stop.is_set():
                     return
-                relative = file.relative_to(self.folder).as_posix()
+                relative = self._relative(file)
                 try:
                     stat = file.stat()
                     signature = (stat.st_size, stat.st_mtime_ns)
@@ -225,6 +233,6 @@ class WaitingMusicLibrary:
             file = self._files.get(identity)
         if file:
             resolved = file.resolve()
-            if resolved.is_relative_to(self.folder) or resolved.is_relative_to(self.cache):
+            if any(resolved.is_relative_to(folder) for folder in self.folders) or resolved.is_relative_to(self.cache):
                 return resolved if resolved.is_file() else None
         return None

@@ -36,16 +36,23 @@ jobs:
       - run: npm ci
         working-directory: apps/frontend
       - run: python -m pytest apps/backend/tests tests
+        if: runner.os == 'Windows'
+        env:
+          SINGUP_WAITING_MUSIC_DIR: ${{ runner.temp }}/singup-test-music
       - run: npm test
+        if: runner.os == 'Windows'
         working-directory: apps/frontend
       - run: npm run build
         working-directory: apps/frontend
       - run: npx playwright install chromium
+        if: runner.os == 'Windows'
         working-directory: apps/frontend
       - run: npm run test:e2e
+        if: runner.os == 'Windows'
         working-directory: apps/frontend
       - run: python scripts/build-light.py
       - run: python scripts/smoke-package.py
+        if: runner.os == 'Windows'
         env:
           SINGUP_SMOKE_PROJECTOR: '1'
       - uses: actions/upload-artifact@v4

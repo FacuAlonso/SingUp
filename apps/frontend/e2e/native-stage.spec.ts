@@ -195,7 +195,7 @@ test('nuevos estilos épicos animan la línea activa continuamente sin cambiar s
   await context.route('**/native-epic-styles',route=>route.fulfill({contentType:'text/html',body:'<html><body></body></html>'}));
   await page.setViewportSize({width:1366,height:768});await page.goto('/native-epic-styles');await page.evaluate(installLyricsEngine);await page.evaluate(installNativeStage,{css,serverUrl:'http://127.0.0.1:5173'});
   const s:any=state();Object.assign(s.playback,{status:'PAUSED',view:'song',positionMs:1500});
-  for(const preset of ['zoom','orbit','impact','epic','bounce','tilt','rush','dream','slam','elastic','chromatic','whip','sticker','extrude','comet','portal','supernova','laser','phoenix','radiance','diamond','electric']){
+  for(const preset of ['zoom-close','zoom-wide','camera-pan','camera-drift','camera-depth','camera-breathe','zoom','orbit','impact','epic','bounce','tilt','rush','dream','slam','elastic','chromatic','whip','sticker','extrude','comet','portal','supernova','laser','phoenix','radiance','diamond','electric']){
     s.stage.lyricsPreset=preset;await page.evaluate(s=>(window as any).__singupStage.render(s,10000,null),s);
     const row=page.locator('#singup-native .is-current');
     await expect(row).toBeVisible();await expect(row).toBeInViewport();

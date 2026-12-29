@@ -41,11 +41,13 @@ def main():
     sys.path.insert(0, str(root / "apps/backend"))
     data = Path(os.environ.setdefault("SINGUP_DATA_DIR", str(default_data_dir())))
     data.mkdir(parents=True, exist_ok=True)
-    (data / "waiting-music").mkdir(exist_ok=True)
     logging.basicConfig(filename=data / "desktop.log", level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
     from dotenv import load_dotenv
     load_dotenv(data / ".env")
+    from app.config import waiting_music_dirs
+    music = waiting_music_dirs()[0]
+    music.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("SINGUP_MAX_PREPARATION_WORKERS", "1")
     os.environ.setdefault("SINGUP_DISCOVERY_ENABLED", "0")
     port = int(os.environ.setdefault("SINGUP_PORT", "8000"))
@@ -54,8 +56,8 @@ def main():
     if smoke_output:
         window.withdraw()
     window.title("SingUp Light")
-    window.geometry("620x440")
-    window.minsize(560, 410)
+    window.geometry("620x510")
+    window.minsize(560, 470)
     panel = ttk.Frame(window, padding=24)
     panel.pack(fill="both", expand=True)
     ttk.Label(panel, text="SingUp Light", font=("Arial", 24, "bold")).pack(anchor="w")
@@ -93,14 +95,16 @@ def main():
         button.pack(side="left", padx=(0, 8))
         controls.append(button)
 
-    def open_data():
+    def open_folder(folder):
         import subprocess
         if os.name == "nt":
-            os.startfile(data)
+            os.startfile(folder)
         else:
-            subprocess.Popen(["open", str(data)])
+            subprocess.Popen(["open", str(folder)])
 
-    ttk.Button(panel, text="Abrir carpeta de datos y música", command=open_data).pack(anchor="w")
+    ttk.Button(panel, text="Abrir música de espera", command=lambda: open_folder(music)).pack(anchor="w")
+    ttk.Label(panel, text=str(music), wraplength=540).pack(anchor="w", pady=(3, 7))
+    ttk.Button(panel, text="Abrir carpeta de datos", command=lambda: open_folder(data)).pack(anchor="w")
     ttk.Label(panel, text="Mantené esta ventana abierta durante la fiesta.").pack(anchor="w", pady=12)
     import uvicorn
     # Reserve the socket before importing app (which creates its own SQLite database).

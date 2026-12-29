@@ -1,7 +1,7 @@
 from enum import StrEnum
 from pydantic import BaseModel, Field
 
-LYRICS_PRESETS = ('flow', 'neon', 'cinema', 'minimal', 'spotlight', 'glass', 'outline', 'gradient', 'echo', 'concert', 'float', 'retro', 'zoom', 'orbit', 'impact', 'epic', 'bounce', 'tilt', 'rush', 'dream', 'slam', 'elastic', 'chromatic', 'whip', 'sticker', 'extrude', 'comet', 'portal', 'supernova', 'laser', 'phoenix', 'radiance', 'diamond', 'electric')
+LYRICS_PRESETS = ('flow', 'neon', 'cinema', 'minimal', 'spotlight', 'glass', 'outline', 'gradient', 'echo', 'concert', 'float', 'retro', 'zoom', 'orbit', 'impact', 'epic', 'bounce', 'tilt', 'rush', 'dream', 'slam', 'elastic', 'chromatic', 'whip', 'sticker', 'extrude', 'comet', 'portal', 'supernova', 'laser', 'phoenix', 'radiance', 'diamond', 'electric', 'zoom-close', 'zoom-wide', 'camera-pan', 'camera-drift', 'camera-depth', 'camera-breathe')
 LYRICS_PRESET_PATTERN = "^(" + "|".join(LYRICS_PRESETS) + ")$"
 
 

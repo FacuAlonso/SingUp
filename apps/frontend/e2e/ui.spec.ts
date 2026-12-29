@@ -1,3 +1,4 @@
+import {lyricsStyles} from '../src/lyricsStyles';
 import { test, expect, type BrowserContext, type WebSocketRoute } from "@playwright/test";
 import { Buffer } from "node:buffer";
 
@@ -19,7 +20,7 @@ test('preview de estilos conserva geometría al abrir Admin directamente',async(
   await page.goto('/admin');
   await page.getByRole('button',{name:/Estilo:.*Ver galería/}).click();
   const gallery=page.getByRole('dialog',{name:'Estilo global de letras'});
-  await expect(gallery.locator('.ops-style-demo')).toHaveCount(34);
+  await expect(gallery.locator('.ops-style-demo')).toHaveCount(lyricsStyles.length);
   const invalid=await gallery.locator('.ops-style-demo').evaluateAll(cards=>cards.flatMap(card=>{
     const viewport=card.querySelector('.stage-lyrics')!,row=card.querySelector('.is-current')!;
     const style=getComputedStyle(viewport),line=getComputedStyle(row),rect=viewport.getBoundingClientRect(),preview=card.getBoundingClientRect();
@@ -27,6 +28,11 @@ test('preview de estilos conserva geometría al abrir Admin directamente',async(
       ?[viewport.className]:[];
   }));
   expect(invalid).toEqual([]);
+  await expect(gallery.locator('.ops-style-card').first()).toHaveAttribute('aria-label','Estilo Zoom infinito');
+  await gallery.getByRole('button',{name:'Grandes',exact:true}).click();
+  await expect(gallery.locator('.ops-style-card')).toHaveCount(7);
+  await gallery.getByRole('button',{name:'Estilo Primer plano',exact:true}).click();
+  await expect.poll(()=>f.state.stage.lyricsPreset).toBe('zoom-close');
   await page.screenshot({path:test.info().outputPath('admin-style-preview.png')});
 });
 
@@ -238,7 +244,7 @@ test('panel de estilos tiene tarjetas grandes y favoritos persistentes compartid
   await context.addInitScript(()=>{sessionStorage.setItem('singup-admin-token','test');if(!sessionStorage.getItem('singup-admin-workspace-v1'))sessionStorage.setItem('singup-admin-workspace-v1',JSON.stringify({panels:['style','none'],direction:'auto',width:700,split:.64}));});
   const changes:any[]=[];context.on('request',request=>{if(request.method()==='PATCH'&&request.url().endsWith('/api/stage-settings'))changes.push(request.postDataJSON());});
   await page.setViewportSize({width:1920,height:1080});await page.goto('/admin');
-  const panel=page.getByLabel('Estilos de letras en vivo'),cards=panel.locator('.ops-style-card');await expect(cards).toHaveCount(34);
+  const panel=page.getByLabel('Estilos de letras en vivo'),cards=panel.locator('.ops-style-card');await expect(cards).toHaveCount(lyricsStyles.length);
   const bounds=(await cards.first().locator('.ops-style-demo').boundingBox())!;expect(bounds.height).toBeGreaterThanOrEqual(178);expect(bounds.width).toBeGreaterThan(290);
   await expect(cards.first().locator('.ops-style-caption small')).toBeVisible();
   await panel.getByRole('button',{name:'Agregar Impacto a favoritos',exact:true}).click();await panel.getByRole('button',{name:'Agregar Halo a favoritos',exact:true}).click();
@@ -270,7 +276,7 @@ test('galería global aplica estilos a todos los Stages y mantiene el estilo al 
   await expect(stage.locator('.stage-lyrics')).toHaveClass('stage-lyrics preset-flow');
   await page.getByRole('button',{name:/Estilo:.*Ver galería/}).click();
   const gallery=page.getByRole('dialog',{name:'Estilo global de letras'});
-  await expect(gallery.locator('.ops-style-card')).toHaveCount(34);
+  await expect(gallery.locator('.ops-style-card')).toHaveCount(lyricsStyles.length);
   await gallery.getByRole('button',{name:'Resplandor',exact:true}).click();await expect(gallery.locator('.ops-style-card')).toHaveCount(6);
   for(const card of await gallery.locator('.ops-style-card').all())await expect(card.locator('.is-current')).toHaveCSS('opacity','1');
   await gallery.getByRole('button',{name:'Estilo Supernova',exact:true}).click();await expect(stage.locator('.stage-lyrics')).toHaveClass('stage-lyrics preset-supernova');

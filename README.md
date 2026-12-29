@@ -16,11 +16,11 @@ Karaoke para llevar: una computadora ejecuta la aplicación, el control y la pan
 6. En Configuración, revisar la URL de pedidos para el QR; si hay VPN o varias interfaces, elegir la IP de la red Wi-Fi. En una instalación nueva se propone una dirección local.
 7. Mantener abierta la aplicación. Cerrarla detiene el servicio y su pantalla. No se necesitan un servidor ni un cliente Stage en otro equipo.
 
-Internet es necesario para las fuentes externas existentes. El software no incluye canciones, videos ni música de espera. Copiar únicamente archivos propios o autorizados a `waiting-music` dentro de la carpeta de datos. No se garantiza que todos los videos externos estén disponibles.
+Internet es necesario para las fuentes externas existentes. El software no incluye canciones, videos ni música de espera. Usar **Abrir música de espera** para acceder a la carpeta correcta. En Windows portable y en fuentes se lee `waiting-music` junto a la aplicación; también se conserva la lectura de `SingUp-data/waiting-music`. En macOS el botón abre `~/Library/Application Support/SingUp-Light/waiting-music`; se reconocen además carpetas existentes junto a la `.app`. Los originales permanecen en su ubicación. `SINGUP_WAITING_MUSIC_DIR` permite elegir una carpeta exclusiva. No se garantiza que todos los videos externos estén disponibles.
 
 ## Datos y portabilidad
 
-El botón **Abrir carpeta de datos y música** permite acceder a base SQLite, configuración `.env`, logs, música de espera y perfil del navegador. Por defecto: `%LOCALAPPDATA%/SingUp-Light` en Windows y `~/Library/Application Support/SingUp-Light` en macOS. `portable.txt` junto al ejecutable activa una carpeta `SingUp-data` adyacente; `SINGUP_DATA_DIR` permite elegir otra ubicación.
+El botón **Abrir carpeta de datos** permite acceder a base SQLite, configuración `.env`, logs, música de espera y perfil del navegador. Por defecto: `%LOCALAPPDATA%/SingUp-Light` en Windows y `~/Library/Application Support/SingUp-Light` en macOS. `portable.txt` junto al ejecutable activa una carpeta `SingUp-data` adyacente; `SINGUP_DATA_DIR` permite elegir otra ubicación.
 
 Para llevar una fiesta a otra computadora, cerrar primero SingUp y copiar la base `singup.db`, `.env` y `waiting-music` a la carpeta de datos nueva. No copiar el perfil `youtube-browser` entre Windows y macOS; iniciar sesión de nuevo. El proyecto original y sus datos no se modifican ni se importan automáticamente.
 

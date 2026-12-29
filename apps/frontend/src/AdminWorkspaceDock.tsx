@@ -9,7 +9,7 @@ import {LyricsSources} from './lyricsSources';
 import {WaitingVolumeFader} from './WaitingVolumeFader';
 import {LyricsStyleCard} from './LyricsStyleGallery';
 import {useFavoriteLyricsStyles} from './useFavoriteLyricsStyles';
-import {lyricsStyles} from './lyricsStyles';
+import {lyricsStyles,prioritizedLyricsStyles} from './lyricsStyles';
 import type {LyricsPreset} from './types';
 
 export function useAdminLayout(){
@@ -38,7 +38,7 @@ export function AdminLayoutDialog({layout,onChange,onClose}:{layout:AdminLayout;
 function DockStyles({value,connected,onGallery}:{value:LyricsPreset;connected:boolean;onGallery:()=>void}){
   const [hover,setHover]=useState<LyricsPreset|null>(null),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [onlyFavorites,setOnlyFavorites]=useState(false),{favorites,toggle,warning}=useFavoriteLyricsStyles();
-  const visible=lyricsStyles.filter(style=>(!onlyFavorites||favorites.includes(style.key))&&style.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const visible=prioritizedLyricsStyles.filter(style=>(!onlyFavorites||favorites.includes(style.key))&&style.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
   async function apply(lyricsPreset:LyricsPreset){if(busy)return;setBusy(true);setError('');try{await api('/stage-settings',{method:'PATCH',body:JSON.stringify({lyricsPreset})});}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
   return <section className="ops-dock-styles" aria-label="Estilos de letras en vivo"><div className="ops-dock-content-heading"><strong>Estilo global</strong><button onClick={onGallery}>Abrir galería</button></div>
     <div className="ops-dock-style-filters"><button aria-pressed={!onlyFavorites} onClick={()=>setOnlyFavorites(false)}>Todos</button><button aria-label="Ver estilos favoritos" aria-pressed={onlyFavorites} onClick={()=>setOnlyFavorites(true)}>★ Favoritos ({favorites.length})</button></div>

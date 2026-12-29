@@ -36,7 +36,7 @@ from .lyrics import lrclib_text_search, lrclib_get, youtube_caption_candidates
 from .custom_lyrics import pasted_options
 from .lyrics_profiles import save_profile, restore_profile
 from .models import VideoLyricsProfile
-from .config import data_file, data_dir, ROOT, env
+from .config import data_file, data_dir, waiting_music_dirs, ROOT, env
 
 load_dotenv(ROOT / ".env")
 FRONTEND = ROOT / "apps" / "frontend" / "dist"
@@ -48,7 +48,8 @@ outbound_lock = asyncio.Lock()
 work_queue: asyncio.Queue[str] = asyncio.Queue()
 custom_lyrics_slots = asyncio.Semaphore(2)
 governor = RuntimeGovernor()
-waiting_library = WaitingMusicLibrary(data_dir() / "waiting-music", data_dir() / "waiting-music-cache")
+music_folders = waiting_music_dirs()
+waiting_library = WaitingMusicLibrary(music_folders[0], data_dir() / "waiting-music-cache", music_folders[1:])
 
 
 def entry_payload(entry: QueueEntry, include_lyrics=True) -> dict:
