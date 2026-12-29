@@ -35,7 +35,7 @@ def test_mode_changes_query_ranking_and_cache_without_mixing_results(db_factory,
 
 
 def test_karaoke_metadata_keeps_song_and_artist_for_lyrics():
-    for title in ['Artist - Song (Karaoke Version)', 'Artist - Song - Instrumental', 'Karaoke - Artist - Song', 'Artist - Song [Sin voz]']:
+    for title in ['Artist - Song (Karaoke Version)', 'Artist - Song - Instrumental', 'Karaoke - Artist - Song', 'Artist - Song [Sin voz]', 'Artist - Song - Sin voz', 'Artist - Song - Sin voces']:
         assert main.title_parts(title) == ('Song', 'Artist')
     assert youtube.search_query('Song karaoke', 'karaoke') == 'Song karaoke'
     assert youtube.search_query('Song', 'relevance') == 'Song'

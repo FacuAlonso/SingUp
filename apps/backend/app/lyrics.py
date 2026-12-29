@@ -35,7 +35,7 @@ def clean_title(value: str) -> str:
     value = re.sub(r"\([^)]*\)|\[[^]]*\]", lambda m: " " if re.search(packaging, m[0]) else m[0], value)
     value = re.sub(r"(?i)\s*[-|:]?\s*\b(?:official (?:music )?video|video oficial|official audio|lyric video|hd remastered|\d{4} remaster(?:ed)?|vevo)\b.*$", "", value)
     value = re.sub(r"(?i)^\s*(?:karaoke|instrumental)(?: version)?\s*[-|:]\s*", "", value)
-    value = re.sub(r"(?i)\s+(?:[-|:]\s*)?(?:karaoke|instrumental|backing track|sin voces?|no vocals?)(?:\s+version)?\s*$", "", value)
+    value = re.sub(r"(?i)\s+(?:[-|:]\s*)?(?:karaoke|instrumental|backing track|sin (?:voz|voces)|no vocals?)(?:\s+version)?\s*$", "", value)
     return " ".join(value.split()).strip(" -|:")
 
 
