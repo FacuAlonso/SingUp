@@ -14,3 +14,13 @@
 .ops-add-requests .song-version-options label.is-selected{background:#25443c;border-color:#94d6bc;box-shadow:inset 0 0 0 1px #94d6bc}
 .ops-add-requests .song-version-options input{accent-color:#94d6bc}
 @media(max-width:370px){.song-version-options{gap:5px}.song-version-picker .song-version-options label{padding:10px 6px;gap:5px}.song-version-options strong{font-size:12px}}
+@media(min-width:1001px){
+  .ops-request-search{display:grid;grid-template-columns:minmax(0,1fr) minmax(365px,.9fr);grid-template-rows:auto 1fr;column-gap:18px;align-items:end}
+  .ops-request-search>label{grid-column:1;grid-row:1}
+  .ops-request-search>div{grid-column:1;grid-row:2}
+  .ops-request-search>.song-version-picker{grid-column:2;grid-row:1/span 2;margin:0}
+  .ops-add-requests .song-version-picker legend{font-size:12px;margin-bottom:5px}
+  .ops-add-requests .song-version-picker .song-version-options label{min-height:46px;padding:6px 8px}
+  .ops-add-requests .song-version-picker .song-version-options small{display:none}
+  .ops-add-requests .song-version-picker>p{display:none}
+}
