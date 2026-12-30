@@ -313,7 +313,7 @@ test('monitor independiente oculta letras y aplica estilos al tocar una tarjeta 
   await context.route('**/api/queue/1/lyrics-style',async route=>{f.state.queue[0].lyricsPreset=route.request().postDataJSON().preset;f.publish();await route.fulfill({json:f.state.queue[0]});});
   await context.route('**/api/queue/1/lyrics-sources',route=>route.fulfill({json:{options:[],defaultKey:null,selectedKey:null,mode:'auto',label:'Waiting',errors:[],optionsCount:0}}));
   await page.goto('/admin/lyrics');const stage=await context.newPage();await stage.goto('/stage');
-  await expect(page.getByText('Hay un Stage con una versión anterior',{exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'Actualizar SingUp Light',exact:true})).toHaveAttribute('href','/setup');
+  await expect(page.getByText('Hay un Stage con una versión anterior',{exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'Actualizar SingUp',exact:true})).toHaveAttribute('href','/setup');
   f.state.playback.stages[0].capabilities={lyricsVisibility:true,perSongStyle:true,safeSync:true};f.publish();await expect(page.getByText('Hay un Stage con una versión anterior',{exact:true})).toHaveCount(0);
   await expect(stage.locator('.stage-lyrics')).toBeVisible();await page.getByRole('button',{name:'Ocultar letra',exact:true}).click();await expect(stage.locator('.stage-lyrics')).toHaveCSS('opacity','0');
   await page.getByRole('button',{name:'Mostrar letra',exact:true}).click();await expect(stage.locator('.stage-lyrics')).toBeVisible();

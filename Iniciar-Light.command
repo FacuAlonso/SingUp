@@ -1,4 +1,3 @@
 #!/bin/bash
 set -e
-cd "$(dirname "$0")"
-exec .venv/bin/python desktop.py
+exec bash "$(dirname "$0")/Iniciar-SingUp.command" "$@"

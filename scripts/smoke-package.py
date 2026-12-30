@@ -8,9 +8,9 @@ import tempfile
 import psutil
 
 root = Path(__file__).resolve().parents[1]
-binary = root / "dist" / ("SingUp-Light.app/Contents/MacOS/SingUp-Light" if sys.platform == "darwin"
-                          else "SingUp-Light/SingUp-Light.exe")
-with tempfile.TemporaryDirectory(prefix="singup-light-smoke-") as temporary:
+binary = root / "dist" / ("SingUp.app/Contents/MacOS/SingUp" if sys.platform == "darwin"
+                          else "SingUp/SingUp.exe")
+with tempfile.TemporaryDirectory(prefix="singup-smoke-") as temporary:
     output = Path(temporary) / "result.json"
     env = {**os.environ, "SINGUP_DATA_DIR": temporary, "SINGUP_PORT": "18763",
            "SINGUP_SMOKE_OUTPUT": str(output), "SINGUP_DISCOVERY_ENABLED": "0",

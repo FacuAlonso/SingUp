@@ -16,7 +16,7 @@ def test_portable_music_uses_executable_folder_not_internal_resources(monkeypatc
     monkeypatch.delenv('SINGUP_WAITING_MUSIC_DIR', raising=False)
     monkeypatch.setattr(config.sys, 'frozen', True, raising=False)
     monkeypatch.setattr(config.sys, 'platform', 'win32')
-    monkeypatch.setattr(config.sys, 'executable', str(tmp_path / 'portable/SingUp-Light.exe'))
+    monkeypatch.setattr(config.sys, 'executable', str(tmp_path / 'portable/SingUp.exe'))
     monkeypatch.setattr(config, 'ROOT', tmp_path / 'portable/_internal')
     monkeypatch.setenv('SINGUP_DATA_DIR', str(tmp_path / 'portable/SingUp-data'))
     folders = config.waiting_music_dirs()
@@ -33,8 +33,8 @@ def test_local_portable_build_keeps_project_music_visible(monkeypatch, tmp_path)
     monkeypatch.delenv('SINGUP_WAITING_MUSIC_DIR', raising=False)
     monkeypatch.setattr(config.sys, 'frozen', True, raising=False)
     monkeypatch.setattr(config.sys, 'platform', 'win32')
-    monkeypatch.setattr(config.sys, 'executable', str(tmp_path / 'dist/SingUp-Light/SingUp-Light.exe'))
-    monkeypatch.setattr(config, 'ROOT', tmp_path / 'dist/SingUp-Light/_internal')
+    monkeypatch.setattr(config.sys, 'executable', str(tmp_path / 'dist/SingUp/SingUp.exe'))
+    monkeypatch.setattr(config, 'ROOT', tmp_path / 'dist/SingUp/_internal')
     monkeypatch.setenv('SINGUP_DATA_DIR', str(tmp_path / 'data'))
     (tmp_path / 'desktop.py').touch()
     assert tmp_path / 'waiting-music' in config.waiting_music_dirs()
@@ -80,3 +80,17 @@ def test_user_music_overrides_bundled_defaults_without_duplicate_tracks(tmp_path
     original.unlink()
     library.refresh()
     assert prepared == [original, default] and len(library.tracks) == 1
+
+
+def test_renamed_portable_app_keeps_the_previous_music_location(monkeypatch, tmp_path):
+    current = tmp_path / 'SingUp'
+    legacy = tmp_path / 'SingUp-Light'
+    monkeypatch.delenv('SINGUP_WAITING_MUSIC_DIR', raising=False)
+    monkeypatch.setattr(config.sys, 'frozen', True, raising=False)
+    monkeypatch.setattr(config.sys, 'platform', 'win32')
+    monkeypatch.setattr(config.sys, 'executable', str(current / 'SingUp.exe'))
+    monkeypatch.setattr(config, 'ROOT', current / '_internal')
+    monkeypatch.setenv('SINGUP_DATA_DIR', str(legacy / 'SingUp-data'))
+    folders = config.waiting_music_dirs()
+    assert folders[0] == legacy / 'waiting-music'
+    assert current / 'waiting-music' in folders

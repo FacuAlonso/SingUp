@@ -27,14 +27,20 @@ def waiting_music_dirs():
         return (Path(override).expanduser().resolve(),)
     if getattr(sys, "frozen", False) and sys.platform != "darwin":
         primary = Path(sys.executable).parent / "waiting-music"
+        legacy_home = Path(sys.executable).parent.parent / "SingUp-Light"
+        if data_dir().resolve() == (legacy_home / "SingUp-data").resolve():
+            primary = legacy_home / "waiting-music"
     elif getattr(sys, "frozen", False):
         primary = data_dir() / "waiting-music"
     else:
         primary = ROOT / "waiting-music"
     candidates = [primary, data_dir() / "waiting-music", ROOT / "waiting-music"]
+    if getattr(sys, "frozen", False) and sys.platform != "darwin":
+        candidates.extend([Path(sys.executable).parent / "waiting-music", legacy_home / "waiting-music"])
     if getattr(sys, "frozen", False) and sys.platform == "darwin":
         app_bundle = Path(sys.executable).parents[2]
         candidates.extend([app_bundle.parent / "waiting-music", app_bundle / "waiting-music"])
+        candidates.append(app_bundle.with_name("SingUp-Light.app") / "waiting-music")
     if getattr(sys, "frozen", False):
         app_home = Path(sys.executable).parents[2] if sys.platform == "darwin" else Path(sys.executable).parent
         if app_home.parent.name == "dist" and (app_home.parent.parent / "desktop.py").is_file():

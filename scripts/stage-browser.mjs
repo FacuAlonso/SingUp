@@ -66,7 +66,7 @@ async function finish(){
   clearInterval(heartbeat);
   if(musicPage&&!musicPage.isClosed())await musicPage.close().catch(()=>{});
   if(stagePage&&!stagePage.isClosed())await stagePage.close().catch(()=>{});
-  // Light owns this dedicated browser. Closing the app releases its resources.
+  // SingUp owns this dedicated browser. Closing the app releases its resources.
   if(ownedCdp)await ownedCdp.send('Browser.close').catch(()=>{});
   if(ownedBrowser)await ownedBrowser.close().catch(()=>{});
   process.exit(0);

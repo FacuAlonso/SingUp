@@ -20,10 +20,22 @@ def resource_root():
 def default_data_dir():
     executable_dir = Path(sys.executable).parent if getattr(sys, "frozen", False) else resource_root()
     if (executable_dir / "portable.txt").exists():
-        return executable_dir / "SingUp-data"
+        return existing_data_dir(executable_dir / "SingUp-data",
+                                 executable_dir.parent / "SingUp-Light/SingUp-data")
     if sys.platform == "darwin":
-        return Path.home() / "Library/Application Support/SingUp-Light"
-    return Path(os.getenv("LOCALAPPDATA", Path.home())) / "SingUp-Light"
+        base = Path.home() / "Library/Application Support"
+    else:
+        base = Path(os.getenv("LOCALAPPDATA", Path.home()))
+    return existing_data_dir(base / "SingUp", base / "SingUp-Light")
+
+
+def existing_data_dir(primary, legacy):
+    """Reuse existing installations in place; never move or merge party data."""
+    def populated(folder):
+        return folder.is_dir() and any(folder.iterdir())
+    if populated(primary) or not populated(legacy):
+        return primary
+    return legacy
 
 
 def lan_addresses():
@@ -55,12 +67,12 @@ def main():
     smoke_output = os.getenv("SINGUP_SMOKE_OUTPUT")
     if smoke_output:
         window.withdraw()
-    window.title("SingUp Light")
+    window.title("SingUp")
     window.geometry("620x510")
     window.minsize(560, 470)
     panel = ttk.Frame(window, padding=24)
     panel.pack(fill="both", expand=True)
-    ttk.Label(panel, text="SingUp Light", font=("Arial", 24, "bold")).pack(anchor="w")
+    ttk.Label(panel, text="SingUp", font=("Arial", 24, "bold")).pack(anchor="w")
     ttk.Label(panel, text="Control y proyector desde esta computadora").pack(anchor="w", pady=(4, 16))
     status = tk.StringVar(value="Iniciando…")
     ttk.Label(panel, textvariable=status, wraplength=540).pack(anchor="w", pady=8)
@@ -86,7 +98,7 @@ def main():
             stage.open(login=login)
             status.set("YouTube abierto para iniciar sesión." if login else "Pantalla abierta. Si no aparece, revisá projector.log en la carpeta de datos.")
         except Exception as exc:
-            messagebox.showerror("SingUp Light", str(exc))
+            messagebox.showerror("SingUp", str(exc))
 
     for label, command in (("Abrir control", lambda: webbrowser.open(base + "/admin")),
                            ("Abrir proyector", open_stage),
@@ -116,7 +128,7 @@ def main():
         listener.listen(128)
     except OSError:
         listener.close()
-        messagebox.showerror("SingUp Light", f"El puerto {port} está ocupado. Cerrá la otra instancia o configurá SINGUP_PORT.")
+        messagebox.showerror("SingUp", f"El puerto {port} está ocupado. Cerrá la otra instancia o configurá SINGUP_PORT.")
         window.destroy()
         return
     server = uvicorn.Server(uvicorn.Config("app.main:app", host="0.0.0.0", port=port,

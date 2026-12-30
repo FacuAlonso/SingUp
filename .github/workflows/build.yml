@@ -1,4 +1,4 @@
-name: Build SingUp Light
+name: Build SingUp
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: light-${{ github.ref }}
+  group: singup-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -52,13 +52,13 @@ jobs:
       - run: npm run test:e2e
         if: runner.os == 'Windows'
         working-directory: apps/frontend
-      - run: python scripts/build-light.py
+      - run: python scripts/build.py
       - run: python scripts/smoke-package.py
         if: runner.os == 'Windows'
         env:
           SINGUP_SMOKE_PROJECTOR: '1'
       - uses: actions/upload-artifact@v4
         with:
-          name: SingUp-Light-${{ matrix.name }}
+          name: SingUp-${{ matrix.name }}
           path: dist/*.zip
           if-no-files-found: error
