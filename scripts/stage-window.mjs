@@ -9,11 +9,11 @@ export function createStageWindowController(cdp,targetId){
   async function apply(entering){
     const {windowId}=await cdp.send('Browser.getWindowForTarget',{targetId});
     await cdp.send('Browser.setWindowBounds',{windowId,bounds:{windowState:entering?'fullscreen':restore}});
-    for(let i=0;i<20;i++){
+    for(let i=0;i<80;i++){
       await read();if(full===entering)return full;
       await new Promise(resolve=>setTimeout(resolve,50));
     }
-    throw Error('No se pudo cambiar la pantalla completa. Probá con F11.');
+    throw Error('No se pudo cambiar la pantalla completa. Usá el control de pantalla completa del navegador.');
   }
   return {refresh,get fullscreen(){return full;},beginNavigation(){navigating=true;},async restoreAfterNavigation(){
     if(pending)await pending.catch(()=>{});

@@ -13,10 +13,6 @@ export function AdminSettings({config,onChange,pending,dirty,music,onSave,onVolu
   return <form className="ops-settings" onSubmit={onSave}>
     <div className="ops-section-heading"><div><h2>Configuración de Stage</h2><p>Una configuración para todas las pantallas.</p></div><span className="ops-badge">EN VIVO</span></div>
     <div className="ops-settings-grid">
-      <section className="ops-setting-group"><div className="ops-setting-title"><AdminIcon name="search"/><div><h3>Búsqueda de canciones</h3><p>Se aplica al control y a los pedidos de los invitados.</p></div></div>
-        <label>Prioridad de resultados<select value={config.searchMode??'official'} onChange={e=>onChange({...config,searchMode:e.target.value as StageSettings['searchMode']})}><option value="official">Oficiales y videoclips</option><option value="karaoke">Karaoke e instrumental</option><option value="relevance">Relevancia de YouTube</option></select></label>
-        <p className="ops-note">Karaoke busca versiones sin voz y mantiene la búsqueda de letras. Revisá la pista elegida: la disponibilidad y los tiempos de las letras dependen de cada versión.</p>
-      </section>
       <section className="ops-setting-group"><div className="ops-setting-title"><AdminIcon name="source"/><div><h3>Presentación de letras</h3><p>Estilo, anticipación y color.</p></div></div>
         <div className="ops-style-setting"><span>Estilo general: <strong>{lyricsStyles.find(style=>style.key===config.lyricsPreset)?.name}</strong></span><button type="button" onClick={()=>setStyleGallery(true)}>Ver galería de estilos</button></div><p className="ops-note">Se aplica en vivo a todas las canciones y pantallas.</p>
         <div className="ops-fields">{field('previewMs','Mostrar letras antes del cue (ms)',10000,100)}{field('colorLeadMs','Anticipar color (ms)',3000,50)}{field('consecutiveGapMs','Tolerancia entre líneas consecutivas (ms)',2000,50)}</div>

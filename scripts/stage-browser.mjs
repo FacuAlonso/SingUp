@@ -12,6 +12,7 @@ import {installMediaSync,createMissingMediaRecovery} from '../apps/frontend/shar
 import {createServerClock} from '../apps/frontend/shared/server-clock.mjs';
 import {createWaitingEnvelope} from '../apps/frontend/shared/waiting-envelope.mjs';
 import {createStageWindowController} from './stage-window.mjs';
+import {prepareStageProfile} from './stage-profile.mjs';
 import {checkYouTubeAccount} from './stage-account.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -39,6 +40,7 @@ async function connect(){
   if(!address){
     const executable=option('--browser',null);
     if(!executable)throw Error('No se encontró Edge/Chrome. Ejecutá ABRIR-STAGE.bat.');
+    await prepareStageProfile(profile).catch(error=>log('Preferencias de pantalla completa: '+error.message));
     const probe=createServer();await new Promise(resolve=>probe.listen(0,'127.0.0.1',resolve));
     const port=probe.address().port;await new Promise(resolve=>probe.close(resolve));
     const process=spawn(executable,[`--user-data-dir=${profile}`,`--remote-debugging-port=${port}`,'--remote-debugging-address=127.0.0.1',

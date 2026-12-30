@@ -3,10 +3,11 @@ import {api} from './api';
 import {AdminIcon} from './AdminIcon';
 import {useSongSearch,type SearchVideo} from './useSongSearch';
 import {useVideoCheck} from './useVideoCheck';
+import {SongVersionPicker} from './SongVersionPicker';
 import type {QueueEntry} from './types';
 
-export function AdminRequests({queueCount,searchMode}:{queueCount:number;searchMode?:string}){
-  const search=useSongSearch(searchMode),[query,setQuery]=useState(''),[singer,setSinger]=useState('Pedido por admin'),[selected,setSelected]=useState<SearchVideo|null>(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[added,setAdded]=useState('');
+export function AdminRequests({queueCount}:{queueCount:number}){
+  const search=useSongSearch(),[query,setQuery]=useState(''),[singer,setSinger]=useState('Pedido por admin'),[selected,setSelected]=useState<SearchVideo|null>(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[added,setAdded]=useState('');
   const check=useVideoCheck(selected),lock=useRef(false);
   function find(event:FormEvent){event.preventDefault();setError('');setAdded('');void search.search(query);}
   async function add(event:FormEvent){
@@ -18,10 +19,10 @@ export function AdminRequests({queueCount,searchMode}:{queueCount:number;searchM
   }
   return <section className="ops-card ops-add-requests" aria-label="Buscador y generador de pedidos">
     <div className="ops-section-heading"><div><h2>Agregar pedidos</h2><p>Buscá una canción o pegá un enlace. Elegí quién canta y agregala a la cola.</p></div><span className="ops-badge">{queueCount} en cola</span></div>
-    <form className="ops-request-search" onSubmit={find}><label htmlFor="admin-song-query">Canción, artista o link de YouTube</label><div><input id="admin-song-query" type="search" maxLength={500} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Artista, canción o https://youtu.be/…"/><button className="ops-primary" disabled={!query.trim()||search.searching}><AdminIcon name="search"/>{search.searching&&!search.loadingMore?'Buscando…':'Buscar canciones'}</button></div></form>
+    <form className="ops-request-search" onSubmit={find}><label htmlFor="admin-song-query">Canción, artista o link de YouTube</label><div><input id="admin-song-query" type="search" maxLength={500} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Artista, canción o https://youtu.be/…"/><button className="ops-primary" disabled={!query.trim()||search.searching}><AdminIcon name="search"/>{search.searching&&!search.loadingMore?'Buscando…':'Buscar canciones'}</button></div><SongVersionPicker value={search.mode} onChange={search.selectMode}/></form>
     {added&&<p className="ops-success" role="status">Pedido agregado: {added}</p>}{(search.error||error)&&<p className="ops-error" role="alert">{error||search.error}</p>}
     <div className="ops-request-workspace"><div className="ops-request-results" aria-label="Resultados de canciones">
-      {!search.searched&&!search.searching&&<p className="ops-empty">Buscá para elegir una versión. Priorizamos canales verificados, VEVO y Topic.</p>}
+      {!search.searched&&!search.searching&&<p className="ops-empty">Buscá una canción y elegí cómo querés cantarla.</p>}
       {search.searching&&!search.loadingMore&&<p role="status">Buscando canciones…</p>}
       {search.searched&&!search.results.length&&<p className="ops-empty">Sin resultados. Probá con menos palabras o pegá un enlace.</p>}
       {search.results.map(video=><article className={selected?.videoId===video.videoId?'is-selected':''} key={video.videoId}><img src={video.thumbnail} alt="" loading="lazy"/><div><h3>{video.title}</h3><p>{video.channel}{video.channelVerified&&<span className="ops-verified"> ✓ Verificado</span>}</p></div><button type="button" disabled={pending} aria-label={'Elegir '+video.title} onClick={()=>{setSelected(video);setError('');setAdded('');}}>{selected?.videoId===video.videoId?'Elegida':'Elegir'}</button></article>)}

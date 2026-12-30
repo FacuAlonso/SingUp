@@ -1,0 +1,16 @@
+.song-version-picker{border:0;padding:0;margin:18px 0;min-width:0;color:inherit}
+.song-version-picker legend{padding:0;margin-bottom:9px;font-size:14px;font-weight:700;line-height:1.4}
+.song-version-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.song-version-picker .song-version-options label{display:flex;flex-direction:row;align-items:flex-start;gap:7px;min-height:72px;box-sizing:border-box;margin:0;padding:11px 9px;border:1px solid #ddc8e8;border-radius:12px;background:#fffaff;cursor:pointer;transition:background .15s,border-color .15s}
+.song-version-options label.is-selected{border-color:#913e8e;background:#f0dff5;box-shadow:inset 0 0 0 1px #913e8e}
+.song-version-options label:focus-within{outline:3px solid #ad75c4;outline-offset:2px}
+.song-version-picker .song-version-options label input[type=radio]{appearance:auto;display:block;box-sizing:border-box;width:15px;min-width:15px;max-width:15px;height:15px;min-height:15px;max-height:15px;flex:0 0 15px;margin:2px 0 0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;accent-color:#913e8e}
+.song-version-options strong,.song-version-options small{display:block;overflow-wrap:normal;word-break:normal}
+.song-version-options strong{font-size:13px;line-height:1.35}
+.song-version-options small{font-size:11px;line-height:1.4;margin-top:4px;opacity:.8}
+.song-version-picker>p{font-size:12px;line-height:1.5;margin:9px 0 0;opacity:.8}
+.ops-add-requests .song-version-picker{margin:12px 0 0}
+.ops-add-requests .song-version-picker .song-version-options label{min-height:56px;padding:8px 10px;background:#161d26;border-color:#455166;color:#dce7f1}
+.ops-add-requests .song-version-options label.is-selected{background:#25443c;border-color:#94d6bc;box-shadow:inset 0 0 0 1px #94d6bc}
+.ops-add-requests .song-version-options input{accent-color:#94d6bc}
+@media(max-width:370px){.song-version-options{gap:5px}.song-version-picker .song-version-options label{padding:10px 6px;gap:5px}.song-version-options strong{font-size:12px}}

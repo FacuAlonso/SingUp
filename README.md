@@ -60,6 +60,10 @@ Instalar `requirements-build.txt`, ejecutar `npm ci` y `npm run build` en `apps/
 
 En el encabezado de Admin, **Mostrar QR / Ocultar QR** permite activar el QR durante las canciones, arriba a la derecha. También se puede guardar desde Configuración. El QR de bienvenida permanece disponible.
 
-En **Configuración → Búsqueda de canciones**, elegir **Oficiales y videoclips**, **Karaoke e instrumental** o **Relevancia de YouTube**, y guardar. Se aplica al control y a los dispositivos conectados. El modo karaoke busca pistas sin voz y mantiene la preparación de letras; los tiempos pueden ajustarse desde Admin. La selección prioriza resultados y no convierte ni elimina voces de un audio.
+En el buscador de pedidos y en **Admin → Agregar pedidos**, cada persona elige **Con voz** (original), **Sin voz** (karaoke/instrumental) o **Cualquier versión** (relevancia). La elección es de esa búsqueda y no modifica a otros dispositivos. Cambiarla actualiza los resultados de la última búsqueda; **Buscar más** conserva esa misma versión. Se siguen buscando letras en todos los modos y se pueden sincronizar desde Admin.
 
 Las cuatro pistas predeterminadas se mantienen explícitamente en Git; los demás archivos agregados a `waiting-music` siguen ignorados para no publicar bibliotecas nuevas por accidente.
+
+## Pantalla completa en macOS
+
+Al iniciar el navegador dedicado, SingUp configura su perfil para ocultar la barra de herramientas de Chrome en fullscreen. Cerrar SingUp y sus ventanas de Stage antes de actualizar; el cambio se aplica cuando vuelve a arrancar ese navegador. El botón de Stage conserva la pantalla completa al cambiar de canción y espera las transiciones de ventana. La barra de menús de macOS puede reaparecer al llevar el puntero al borde superior.

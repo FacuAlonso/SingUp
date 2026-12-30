@@ -8,6 +8,7 @@ import type { QueueEntry } from "./types";
 import "./request.css";
 
 import {useSongSearch,type SearchVideo as Video} from "./useSongSearch";
+import {SongVersionPicker} from "./SongVersionPicker";
 const NAME_KEY = "singup-guest-name";
 const TUTORIAL_KEY = "singup-guest-tutorial-v1";
 function read(key: string) { try { return remembered(localStorage,key) || ""; } catch { return ""; } }
@@ -24,7 +25,7 @@ export function RequestPage() {
   const [slide, setSlide] = useState(0);
   const [editing, setEditing] = useState(false);
   const [query, setQuery] = useState("");
-  const songSearch=useSongSearch(state.stage.searchMode);
+  const songSearch=useSongSearch();
   const {results,searched,searching}=songSearch;
   const [selected, setSelected] = useState<Video | null>(null);
   const videoCheck = useVideoCheck(selected);
@@ -92,7 +93,7 @@ export function RequestPage() {
     {step === "tutorial" && <section className="rq-tutorial"><div className="rq-section-heading"><span className="rq-kicker">ASÍ DE FÁCIL</span><span>Paso {slide + 1} de 3</span></div><div className="rq-tutorial-art" aria-hidden="true"><Icon name={slides[slide].icon} /><span>0{slide + 1}</span></div><h1>{slides[slide].title}</h1><p className="rq-lead">{slides[slide].text}</p><div className="rq-steps" aria-label={`Paso ${slide + 1} de 3`}>{slides.map((_, index) => <i key={index} className={index === slide ? "is-current" : ""} />)}</div><button className="rq-button rq-primary" onClick={() => slide === 2 ? finishTutorial() : setSlide(slide + 1)}>{slide === 2 ? "Elegir mi canción" : "Siguiente"}<Icon name="arrow" /></button><button className="rq-button rq-secondary" onClick={finishTutorial}>Omitir tutorial</button></section>}
     {step === "search" && <>
       <section className="rq-search-intro"><div className="rq-event-label">LA PLAYLIST LA ARMAMOS ENTRE TODOS <span aria-hidden="true">✦</span></div><h1><em>SingUp</em><span aria-hidden="true">✧</span></h1><p className="rq-lead">Una noche para cantar a todo volumen.</p></section>
-      <section className="rq-search-card" aria-labelledby="search-title"><h2 id="search-title">¿Qué querés cantar?</h2><form onSubmit={search}><label htmlFor="song-query">Canción, artista o link de YouTube</label><div className="rq-input-wrap"><Icon name="search" /><input ref={input} id="song-query" type="search" maxLength={500} placeholder="Buscá ese temazo…" autoComplete="off" enterKeyHint="search" value={query} onChange={event => setQuery(event.target.value)} /></div><button className="rq-button rq-primary" disabled={!query.trim() || searching}>{searching ? "Buscando canciones…" : "Buscar canción"}{searching ? <span className="rq-spinner" aria-hidden="true" /> : <Icon name="arrow" />}</button></form></section>
+      <section className="rq-search-card" aria-labelledby="search-title"><h2 id="search-title">¿Qué querés cantar?</h2><form onSubmit={search}><label htmlFor="song-query">Canción, artista o link de YouTube</label><div className="rq-input-wrap"><Icon name="search" /><input ref={input} id="song-query" type="search" maxLength={500} placeholder="Buscá ese temazo…" autoComplete="off" enterKeyHint="search" value={query} onChange={event => setQuery(event.target.value)} /></div><SongVersionPicker value={songSearch.mode} onChange={songSearch.selectMode}/><button className="rq-button rq-primary" disabled={!query.trim() || searching}>{searching ? "Buscando canciones…" : "Buscar canción"}{searching ? <span className="rq-spinner" aria-hidden="true" /> : <Icon name="arrow" />}</button></form></section>
       {!selected && (error||songSearch.error) && <p className="rq-notice rq-error" role="alert">{error||songSearch.error}</p>}
       {searching && <p className="rq-feedback" role="status">Estamos buscando versiones para vos…</p>}
       {liveReceipt && <section className="rq-receipt" role="status"><Icon name="check" /><div><strong>¡Tu pedido está en la cola!</strong><p>{liveReceipt.title}</p><small>{liveReceipt.preparationMessage}</small></div></section>}

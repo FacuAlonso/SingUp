@@ -1,3 +1,4 @@
+from typing import Literal
 import asyncio
 import hashlib
 import threading
@@ -426,7 +427,7 @@ search_slots = threading.BoundedSemaphore(2)
 
 
 @app.get("/api/search")
-def search(query: str, limit: int = 10):
+def search(query: str, limit: int = 10, mode: Literal["official", "karaoke", "relevance"] | None = None):
     if not 10 <= limit <= 100:
         raise HTTPException(422, "La cantidad de resultados debe estar entre 10 y 100.")
     video_id = extract_video_id(query)
@@ -442,7 +443,7 @@ def search(query: str, limit: int = 10):
         # and official channels can surface before the first ten are shown.
         with SessionLocal() as db:
             settings = db.get(StageSettings, 1)
-            mode = stage_settings_payload(settings)["searchMode"] if settings else "official"
+            mode = mode or (stage_settings_payload(settings)["searchMode"] if settings else "official")
         pool_size = min(100, ((limit + 19) // 20) * 20)
         cache_key = f"youtube-v3:{mode}:{pool_size}:" + hashlib.sha256(normalized.encode()).hexdigest()
         with search_locks[hash(cache_key) % len(search_locks)]:

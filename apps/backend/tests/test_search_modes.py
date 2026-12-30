@@ -41,3 +41,19 @@ def test_karaoke_metadata_keeps_song_and_artist_for_lyrics():
     assert youtube.search_query('Song', 'relevance') == 'Song'
     rows = [{'videoId': 'a', 'title': 'Song', 'channel': 'Fan'}, {'videoId': 'b', 'title': 'Song', 'channel': 'ArtistVEVO'}]
     assert youtube.rank_results(rows + rows, 'relevance') == rows
+
+
+def test_each_search_can_choose_a_mode_without_changing_the_party(db_factory, monkeypatch):
+    calls = []
+    def provider(query, limit, mode="official"):
+        calls.append((query, mode))
+        return [{"videoId": "testvideo00", "title": mode, "channel": "Test"}]
+    monkeypatch.setattr(main, "search_videos", provider)
+    with TestClient(main.app) as client:
+        for mode in ["karaoke", "official", "relevance", "karaoke"]:
+            response = client.get('/api/search', params={'query': 'Artist Song', 'mode': mode})
+            assert response.status_code == 200
+            assert response.json()[0]['title'] == mode
+        assert calls == [('Artist Song karaoke', 'karaoke'), ('Artist Song', 'official'), ('Artist Song', 'relevance')]
+        assert client.get('/api/state').json()['stage']['searchMode'] == 'official'
+        assert client.get('/api/search', params={'query': 'Artist Song', 'mode': 'bad'}).status_code == 422

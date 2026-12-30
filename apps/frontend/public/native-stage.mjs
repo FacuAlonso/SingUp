@@ -53,7 +53,7 @@ export function installNativeStage({css,serverUrl,windowFullscreen=false}) {
       if(typeof window.__singupToggleFullscreen==='function')setFullscreen(await window.__singupToggleFullscreen());
       else {if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();fullscreenChange();}
       fullscreen.title='';
-    }catch{fullscreen.title='No se pudo activar. Podés usar F11.';fullscreen.textContent='Pantalla completa · F11';}
+    }catch{fullscreen.title='No se pudo activar. Usá el control de pantalla completa del navegador.';fullscreen.textContent='Pantalla completa';}
     finally{fullscreen.disabled=false;}
   });
   tools.append(fullscreen);stage.append(tools);

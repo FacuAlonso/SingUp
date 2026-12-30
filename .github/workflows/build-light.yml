@@ -39,6 +39,8 @@ jobs:
         if: runner.os == 'Windows'
         env:
           SINGUP_WAITING_MUSIC_DIR: ${{ runner.temp }}/singup-test-music
+      - run: node --test scripts/stage-profile.test.mjs
+        if: runner.os == 'Windows'
       - run: npm test
         if: runner.os == 'Windows'
         working-directory: apps/frontend

@@ -1134,7 +1134,7 @@ for(const [width,height] of [[1280,720],[1366,768],[1920,1080]])test("escritorio
 });
 
 
-test('QR en vivo y modos de búsqueda se controlan desde Admin',async({page,context})=>{
+test('QR en vivo se controla desde Admin',async({page,context})=>{
   const f=await mock(context);desktopFixture(f);
   await context.addInitScript(()=>sessionStorage.setItem('singup-admin-token','test'));
   await page.goto('/admin');
@@ -1143,12 +1143,42 @@ test('QR en vivo y modos de búsqueda se controlan desde Admin',async({page,cont
   await expect(page.getByRole('button',{name:'Ocultar QR',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button',{name:'Configuración',exact:true}).click();
   await expect(page.getByLabel('Mostrar QR también durante las canciones')).toBeChecked();
-  await page.getByLabel('Prioridad de resultados').selectOption('karaoke');
-  await page.getByRole('button',{name:'Guardar y aplicar en vivo',exact:true}).click();
-  await expect.poll(()=>f.state.stage.searchMode).toBe('karaoke');
-  await page.getByLabel('Prioridad de resultados').selectOption('relevance');
-  await page.getByRole('button',{name:'Guardar y aplicar en vivo',exact:true}).click();
-  await expect.poll(()=>f.state.stage.searchMode).toBe('relevance');
+  await expect(page.getByLabel('Prioridad de resultados')).toHaveCount(0);
   await page.getByRole('button',{name:'Ocultar QR',exact:true}).click();
   await expect.poll(()=>f.state.stage.showQrDuringSongs).toBe(false);
+});
+
+
+for(const target of ['request','admin'])test(target+': tipo de versión por búsqueda es independiente y conserva el modo al ampliar',async({page,context})=>{
+  const f=await mock(context);desktopFixture(f);const calls:any[]=[];
+  await context.addInitScript(()=>{sessionStorage.setItem('singup-admin-token','test');localStorage.setItem('singup-guest-name','Invitado');localStorage.setItem('singup-guest-tutorial-v1','true');});
+  await context.route('**/api/search?**',route=>{
+    const p=new URL(route.request().url()).searchParams,mode=p.get('mode'),limit=Number(p.get('limit'));calls.push({mode,limit,query:p.get('query')});
+    return route.fulfill({json:Array.from({length:limit},(_,i)=>({videoId:'result'+i,url:'https://youtu.be/result'+i,title:mode+' versión '+i,channel:'Canal de prueba',thumbnail:'/test-thumb.svg'}))});
+  });
+  await page.setViewportSize({width:target==='request'?390:1366,height:target==='request'?844:768});
+  await page.goto('/'+target);
+  if(target==='admin')await page.getByRole('button',{name:'Agregar pedidos',exact:true}).click();
+  await page.getByRole('radio',{name:/Sin voz/}).check();
+  await page.getByRole('searchbox').fill('Artista Canción');
+  await page.getByRole('button',{name:target==='admin'?'Buscar canciones':'Buscar canción',exact:true}).click();
+  await expect.poll(()=>calls.at(-1)?.mode).toBe('karaoke');
+  await expect(page.getByRole('heading',{name:'karaoke versión 0',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Buscar más',exact:true}).click();
+  await expect.poll(()=>calls.at(-1)).toEqual({mode:'karaoke',limit:20,query:'Artista Canción'});
+  await page.getByRole('radio',{name:/Con voz/}).check();
+  await expect.poll(()=>calls.at(-1)).toEqual({mode:'official',limit:10,query:'Artista Canción'});
+  await expect(page.getByRole('heading',{name:'official versión 0',exact:true})).toBeVisible();
+  await page.getByRole('radio',{name:/Cualquier versión/}).check();
+  await expect.poll(()=>calls.at(-1)?.mode).toBe('relevance');
+  const other=await context.newPage();await other.goto('/request');
+  await expect(other.getByRole('radio',{name:/Con voz/})).toBeChecked();
+  await expect(page.getByRole('radio',{name:/Cualquier versión/})).toBeChecked();
+  expect(f.state.stage.searchMode).not.toBe('karaoke');await other.close();
+  const radioSizes=await page.locator('.song-version-picker input').evaluateAll(inputs=>inputs.map(input=>{const r=input.getBoundingClientRect();return {width:r.width,height:r.height};}));
+  expect(radioSizes).toEqual(Array.from({length:3},()=>({width:15,height:15})));
+  if(target==='request'){await page.setViewportSize({width:320,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.setViewportSize({width:390,height:844});}
+
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:test.info().outputPath(target+'-version-picker.png'),fullPage:target==='request'});
 });
