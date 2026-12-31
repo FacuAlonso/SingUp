@@ -2,6 +2,7 @@ from .config import env
 import json
 import os
 import re
+import unicodedata
 from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request
 from .network import urlopen
@@ -54,6 +55,20 @@ def prioritize_official(results: list[dict]) -> list[dict]:
 
 
 KARAOKE = re.compile(r"\b(karaoke|instrumental|backing\s+track|sin\s+voz|sin\s+voces|no\s+vocals?|without\s+vocals?)\b", re.I)
+
+# Hide our overlay when the selected version probably already provides lyrics,
+# or is intended as a backing track. This never prevents looking up lyrics.
+VIDEO_LYRICS = re.compile(
+    r"\b(karaoke|instrumental|lyrics?|lyrical|letras?|subtitulos?|subtitulado[sa]?|"
+    r"subtitles?|sing[\s-]*along|sing[\s-]+a[\s-]+long|backing[\s-]+track|"
+    r"sin[\s-]+(?:voz|voces|vocales|cantante)|(?:no|without)[\s-]+(?:vocals?|voice)|"
+    r"off[\s-]+vocal|vocals?[\s-]+removed|minus[\s-]+one|pista(?:\s+de\s+karaoke)?)\b", re.I)
+
+
+def hide_lyrics_by_default(title: str, channel: str = "", search_mode: str | None = None) -> bool:
+    text = unicodedata.normalize("NFKD", title + " " + channel)
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return search_mode == "karaoke" or bool(VIDEO_LYRICS.search(text))
 
 
 def rank_results(results: list[dict], mode: str = "official") -> list[dict]:

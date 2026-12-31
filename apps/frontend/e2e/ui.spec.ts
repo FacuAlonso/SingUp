@@ -14,6 +14,42 @@ const audioBytes=testAudio();
 
 const song = {id:1,youtubeId:"abcdefghijk",youtubeUrl:"https://www.youtube.com/watch?v=abcdefghijk",title:"Una canción para la fiesta",channel:"Artista",singer:"Caro",guestName:"Caro",preparationStatus:"READY_WITH_LYRICS",preparationMessage:"Letras listas",lyricsOffsetMs:0,disposition:"ACTIVE",lyrics:{globalOffsetMs:0,segments:[{id:"a",text:"Esta es la primera línea",startMs:10000,endMs:12000},{id:"b",text:"Y esta es la siguiente",startMs:12000,endMs:14000}]}};
 
+test('tamaño de letra se guarda y cambia Stage sin alterar el transporte',async({page,context})=>{
+  const f=await mock(context);desktopFixture(f);await fakeStageYoutube(context);
+  Object.assign(f.state.playback,{status:'PAUSED',positionMs:45000});
+  await context.addInitScript(()=>sessionStorage.setItem('singup-admin-token','test'));
+  await page.setViewportSize({width:1440,height:900});await page.goto('/admin');
+  const stage=await context.newPage();await stage.goto('/stage');
+  const viewport=stage.locator('.stage-lyrics');await expect(viewport).toBeVisible();
+  const original=await viewport.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  await page.getByRole('button',{name:'Configuración',exact:true}).click();
+  const size=page.getByLabel('Tamaño de la letra');await size.focus();await size.press('End');
+  for(let i=0;i<5;i++)await size.press('ArrowLeft');
+  await expect(size).toHaveValue('135');
+  await page.getByRole('button',{name:'Guardar y aplicar en vivo'}).click();
+  await expect.poll(()=>f.state.stage.lyricsSizePercent).toBe(135);
+  await expect.poll(()=>viewport.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(original*1.35,1);
+  expect(f.commands).toHaveLength(0);
+  await expect(page.getByText('Permitir inicio automático sin letras')).toHaveCount(0);
+});
+
+test('parada de emergencia actúa en un clic sin revisión y está disponible en multivista',async({page,context})=>{
+  const f=await mock(context);desktopFixture(f);
+  await context.route('**/api/queue/*/lyrics-sources',route=>route.fulfill({json:{mode:'auto',defaultKey:null,options:[],errors:[],needsReview:false,summary:'Sin letras',lyricsRevision:0}}));
+  await context.addInitScript(()=>sessionStorage.setItem('singup-admin-token','test'));
+  await page.setViewportSize({width:1024,height:768});await page.goto('/admin');
+  const stop=page.getByRole('button',{name:'Detener show',exact:true});await expect(stop).toBeInViewport({ratio:1});
+  await stop.click();await expect(stop).toHaveText('■SHOW DETENIDORetomá desde los controles');
+  expect(f.commands).toHaveLength(1);expect(f.commands[0].command).toBe('hold');
+  expect(f.commands[0].expectedRevision).toBeUndefined();
+  expect(f.state.playback.status).toBe('HELD');expect(f.state.queue).toHaveLength(24);
+  await page.getByRole('button',{name:'▶ Reproducir',exact:true}).click();
+  await expect(stop).toBeEnabled();
+  await page.getByRole('button',{name:'Multivista de letras',exact:true}).click();
+  await page.getByRole('button',{name:'Detener show',exact:true}).click();
+  expect(f.commands.map(command=>command.command)).toEqual(['hold','play','hold']);
+});
+
 test('preview de estilos conserva geometría al abrir Admin directamente',async({page,context})=>{
   const f=await mock(context);desktopFixture(f);
   await context.addInitScript(()=>sessionStorage.setItem('singup-admin-token','test'));
@@ -401,7 +437,7 @@ test('Admin genera pedidos, valida el video y permite cargar varias canciones si
   await expect(page.getByRole('button',{name:'Agregar a la cola',exact:true})).toBeInViewport({ratio:1});
   await page.screenshot({path:test.info().outputPath('admin-create-request.png')});
   await page.getByRole('button',{name:'Agregar a la cola',exact:true}).dblclick();
-  await expect(page.locator('.ops-add-requests [role=status]')).toContainText('Pedido agregado');expect(f.requests).toEqual([{youtubeUrl:song.youtubeUrl,singer:'Caro y amigas',guestName:'Pedido por admin'}]);
+  await expect(page.locator('.ops-add-requests [role=status]')).toContainText('Pedido agregado');expect(f.requests).toEqual([{youtubeUrl:song.youtubeUrl,title:song.title,channel:song.channel,searchMode:'official',singer:'Caro y amigas',guestName:'Pedido por admin'}]);
   await expect(page.getByRole('button',{name:'Elegir '+song.title,exact:true})).toBeVisible();await expect(page.getByLabel('Quién canta',{exact:true})).toHaveValue('Caro y amigas');
   await page.getByRole('button',{name:'Elegir '+song.title,exact:true}).click();await page.getByLabel('Quién canta',{exact:true}).fill('Julieta');await page.getByRole('button',{name:'Agregar a la cola',exact:true}).click();
   await expect.poll(()=>f.requests.length).toBe(2);expect(f.searches).toHaveLength(1);
@@ -704,6 +740,7 @@ async function mock(primary:BrowserContext, others:BrowserContext[] = []) {
       if(body.command==="play"){p.activeEntry=song;p.status="PLAYING";p.view="song";}
       if(body.command==="countdown"){p.activeEntry=song;p.status="COUNTDOWN";p.view="preparation";p.transitionAt=Date.now()/1000+3;}
       if(body.command==="pause")p.status="PAUSED";
+      if(body.command==="hold"){p.status="HELD";p.view="welcome";p.transitionAt=null;}
       if(body.command==="welcome"){p.status="PAUSED";p.view="welcome";}
       if(body.command==="seek")p.positionMs=body.positionMs;
       publish(); return route.fulfill({json:p});

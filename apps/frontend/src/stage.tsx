@@ -39,7 +39,7 @@ export function StagePage() {
   const preparing=state.playback.view==="preparation"&&!!active;
   const remaining=Math.max(0,(state.playback.transitionAt||0)*1000-Math.min(clock,(state.playback.transitionPausedAt??Infinity)*1000));
   const lyricsReady = active?.preparationStatus === "READY_WITH_LYRICS";
-  const canStart=lyricsReady||(state.stage.allowWithoutLyrics&&active?.preparationStatus==="READY_WITHOUT_LYRICS");
+  const canStart=!!active&&active.preparationStatus!=="CANCELLED";
   const countdown=preparing&&state.playback.status==="COUNTDOWN"&&!state.playback.transitionPausedAt&&canStart&&remaining>0;
   const seconds=Math.ceil(remaining/1000);
   const youtubeState=player.current?.getPlayerState?.();
@@ -236,7 +236,7 @@ export function StagePage() {
     </section>
       {((!song&&!preparing)||(song&&state.stage.showQrDuringSongs))&&<div className={"stage-qr"+(song?" is-song":"")}><img src={"/api/request-qr?v="+encodeURIComponent(state.stage.requestUrl)} alt="Escaneá para pedir una canción"/><span>Escaneá y elegí tu canción</span></div>}
     {countdown&&<div className="stage-countdown"><CountdownNumber seconds={seconds} remainingMs={remaining}/></div>}
-    {song && playerReady && segments.length>0 && <LyricsViewport segments={segments} time={lyricTime} frame={frame} preset={state.stage.lyricsPreset} visible={!active?.lyricsHidden} previewMs={manual?Infinity:state.stage.previewMs}/>}
+    {song && playerReady && segments.length>0 && <LyricsViewport segments={segments} time={lyricTime} frame={frame} preset={state.stage.lyricsPreset} sizePercent={state.stage.lyricsSizePercent} visible={!active?.lyricsHidden} previewMs={manual?Infinity:state.stage.previewMs}/>}
     <aside className={"stage-lower-third"+(banner?" is-visible":"")} data-phase={bannerText.current?.phase} aria-label="Canción y artista" aria-hidden={!banner}><span className="stage-song-label">{bannerText.current?.phase==='outro'?'ESTÁS ESCUCHANDO':'AHORA SUENA'}</span><div className="stage-song-strip"><span className="stage-song-bars" aria-hidden="true"><i/><i/><i/><i/></span><div className="stage-song-copy"><strong className="stage-song-title">{bannerText.current?.title}</strong>{bannerText.current?.artist&&<span className="stage-song-artist">{bannerText.current.artist}</span>}</div></div></aside>
     {song&&endedEntry===active?.id&&<div className="stage-ended-curtain" aria-hidden="true"/>}
     <div className={faded ? "stage-fade visible" : "stage-fade"} style={{transitionDuration:state.stage.fadeMs+"ms"}}/>

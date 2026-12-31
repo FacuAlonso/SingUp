@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 
 export type SearchMode="official"|"karaoke"|"relevance";
-export type SearchVideo={videoId:string;url:string;title:string;channel:string;thumbnail:string;channelVerified?:boolean};
+export type SearchVideo={videoId:string;url:string;title:string;channel:string;thumbnail:string;channelVerified?:boolean;searchMode?:SearchMode};
 export function mergeSearchVideos(previous:SearchVideo[],incoming:SearchVideo[]){
   // The server owns ranking; the latest expanded response supplies the order.
   const unique=new Map(incoming.map(video=>[video.videoId,video]));
@@ -27,7 +27,7 @@ export function useSongSearch(){
       const data=await api<SearchVideo[]>(`/search?query=${encodeURIComponent(text)}&limit=${count}&mode=${version}`,{signal:controller.signal});
       if(generation.current!==own)return;
       if(!Array.isArray(data))throw Error('No pudimos leer los resultados. Volvé a buscar.');
-      setResults(previous=>mergeSearchVideos(more?previous:[],data));setSearched(true);setCanLoadMore(data.length>=count&&count<100);loadedLimit.current=count;setLimit(count);
+      setResults(previous=>mergeSearchVideos(more?previous:[],data.map(video=>({...video,searchMode:version}))));setSearched(true);setCanLoadMore(data.length>=count&&count<100);loadedLimit.current=count;setLimit(count);
     }catch(reason){if(generation.current===own)setError(controller.signal.aborted?'La búsqueda tardó demasiado. Volvé a intentar.':(reason as Error).message);}
     finally{clearTimeout(timeout);if(generation.current===own){request.current=null;setSearching(false);setLoadingMore(false);}}
   }

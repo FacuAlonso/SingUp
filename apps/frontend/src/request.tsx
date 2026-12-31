@@ -65,7 +65,7 @@ export function RequestPage() {
     if (!selected || !videoCheck.ready || busy.current) return;
     busy.current = true; setSending(true); setError("");
     try {
-      const entry = await api<QueueEntry>("/requests", { method: "POST", body: JSON.stringify({ youtubeUrl: selected.url, singer: name, guestName: name }) });
+      const entry = await api<QueueEntry>("/requests", { method: "POST", body: JSON.stringify({ youtubeUrl: selected.url, title: selected.title.slice(0,300), channel: selected.channel.slice(0,200), searchMode: selected.searchMode, singer: name, guestName: name }) });
       setReceipt(entry); setSelected(null); setQuery(""); songSearch.reset();
     } catch (reason) { setError((reason as Error).message); }
     finally { busy.current = false; setSending(false); }

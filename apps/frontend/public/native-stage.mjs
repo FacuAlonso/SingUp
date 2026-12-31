@@ -135,7 +135,7 @@ export function installNativeStage({css,serverUrl,windowFullscreen=false}) {
     const status=holding.querySelector('.stage-status');status.hidden=!preparing;
     status.className='stage-status '+(active?.preparationStatus==='READY_WITH_LYRICS'?'ready':'loading');
     status.textContent=recovering?'Un instante, seguimos enseguida':active?.preparationStatus==='READY_WITH_LYRICS'?'Todo listo para cantar':'Preparando tu momento';
-    const canStart=active?.preparationStatus==='READY_WITH_LYRICS'||(c.allowWithoutLyrics&&active?.preparationStatus==='READY_WITHOUT_LYRICS');
+    const canStart=!!active&&active.preparationStatus!=='CANCELLED';
     const countdown=preparing&&!recovering&&p.status==='COUNTDOWN'&&!p.transitionPausedAt&&canStart&&seconds>0;
     text('.stage-moment-label',countdown?'CANTAMOS EN':'');
     const count=countdown?String(seconds):'';
@@ -160,6 +160,7 @@ export function installNativeStage({css,serverUrl,windowFullscreen=false}) {
     const key=active?.id+':'+JSON.stringify(rows);
     if(key!==entryKey){track.replaceChildren(...rows.map(row=>{const el=document.createElement('p');el.textContent=row.text;return el;}));entryKey=key;scroller.reset();}
     lyrics.className='stage-lyrics preset-'+c.lyricsPreset+(active?.lyricsHidden?' is-concealed':'');lyrics.hidden=!song;
+    lyrics.style.setProperty('--lyrics-scale',(c.lyricsSizePercent??100)/100);
     lyrics.setAttribute('aria-hidden',String(!song||index<0||!!active?.lyricsHidden));
     if(song&&index>=0){
       Array.from(track.children).forEach((el,i)=>{

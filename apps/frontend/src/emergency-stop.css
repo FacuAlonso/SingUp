@@ -1,0 +1,13 @@
+.ops-page .ops-emergency{flex-shrink:0}
+.ops-page .ops-emergency-stop{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 13px;border:2px solid #ff6f7d;border-radius:9px;background:#501c29;color:#ffe6e9;font-weight:800;letter-spacing:.035em;line-height:1.15;text-align:left}
+.ops-page .ops-emergency-stop>span:first-child{font-size:23px}
+.ops-page .ops-emergency-stop small{display:block;margin-top:4px;font-size:10px;letter-spacing:0;font-weight:500;color:#ffb9c3}
+.ops-page .ops-emergency-stop:hover{background:#762437;border-color:#ffabb4}
+.ops-page .ops-emergency-stop.is-armed{animation:show-stop-pulse 1.8s ease-in-out infinite}
+.ops-page .ops-emergency-stop:disabled{animation:none;opacity:.7}
+.ops-lyrics-size{margin:18px 0;display:block}
+.ops-lyrics-size output{float:right;font-variant-numeric:tabular-nums}
+.ops-lyrics-size input{display:block;width:100%;margin:12px 0;accent-color:#bd9dff}
+@keyframes show-stop-pulse{50%{box-shadow:0 0 0 4px #ff63752b;border-color:#ffb5bd}}
+@media(prefers-reduced-motion:reduce){.ops-page .ops-emergency-stop.is-armed{animation:none}}
+@media(max-width:1200px){.ops-page .ops-shell{grid-template-rows:auto minmax(0,1fr)}.ops-page .ops-header{flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.ops-page .ops-header-actions{flex-wrap:wrap;max-width:100%}}

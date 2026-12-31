@@ -14,7 +14,7 @@ export function AdminRequests({queueCount}:{queueCount:number}){
     event.preventDefault();if(!selected||!singer.trim()||!check.ready||lock.current)return;
     lock.current=true;setPending(true);setError('');setAdded('');
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
-    try{const entry=await api<QueueEntry>('/requests',{method:'POST',signal:controller.signal,body:JSON.stringify({youtubeUrl:selected.url,singer:singer.trim(),guestName:'Pedido por admin'})});setAdded(entry.title+' · '+entry.singer);setSelected(null);}
+    try{const entry=await api<QueueEntry>('/requests',{method:'POST',signal:controller.signal,body:JSON.stringify({youtubeUrl:selected.url,title:selected.title.slice(0,300),channel:selected.channel.slice(0,200),searchMode:selected.searchMode,singer:singer.trim(),guestName:'Pedido por admin'})});setAdded(entry.title+' · '+entry.singer);setSelected(null);}
     catch(e){setError(controller.signal.aborted?'No pudimos confirmar el pedido. Revisá la cola antes de volver a intentar.':(e as Error).message);}finally{clearTimeout(timeout);lock.current=false;setPending(false);}
   }
   return <section className="ops-card ops-add-requests" aria-label="Buscador y generador de pedidos">

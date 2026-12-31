@@ -172,7 +172,7 @@ try{
     const p=state.playback,active=p.activeEntry,c=state.stage;
     const next=active?(active.youtubeId.startsWith('local:')?new URL(active.youtubeUrl,base).href:`https://www.youtube.com/watch?v=${encodeURIComponent(active.youtubeId)}`):'about:blank';
     const left=Math.max(0,(p.transitionAt||0)*1000-now());
-    const lyricsReady=active?.preparationStatus==='READY_WITH_LYRICS'||(c.allowWithoutLyrics&&active?.preparationStatus==='READY_WITHOUT_LYRICS');
+    const lyricsReady=!!active&&active.preparationStatus!=='CANCELLED';
     const countdown=p.view==='preparation'&&p.status==='COUNTDOWN'&&!p.transitionPausedAt&&lyricsReady&&left>0&&!fault;
     await musicPage.evaluate(payload=>{window.__singupMusic.sync(payload);window.__singupCountdown.sync(payload.countdown);},{library:p.waitingMusic,now:now(),playing:p.view!=='song',volume:c.waitingVolume,phase:p.status,deadlineMs:p.transitionAt===null?null:p.transitionAt*1000,pausedAtMs:p.transitionPausedAt?p.transitionPausedAt*1000:null,fadeInMs:c.waitingFadeInMs??3000,fadeOutMs:c.waitingFadeOutMs??3000,countdown:{active:!!countdown,entryId:active?.id??null,seconds:Math.ceil(left/1000),remainingMs:left,phase:p.status,revision:p.revision,volume:c.countdownBeepVolume??.18}}).catch(()=>{});
     if(next!==target||retry){

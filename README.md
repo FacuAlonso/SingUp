@@ -20,6 +20,16 @@ Karaoke para llevar: una computadora ejecuta la aplicación, el control y la pan
 
 Internet es necesario para las fuentes externas existentes. Se incluyen las cuatro pistas de espera de esta copia local como biblioteca predeterminada; no se incluyen videos ni canciones de la cola. En Windows quedan en `waiting-music` junto al ejecutable; en macOS la biblioteca incluida se lee desde los recursos de la app y se puede complementar desde la carpeta del botón. Usar **Abrir música de espera** para acceder a la carpeta correcta. En Windows portable y en fuentes se lee `waiting-music` junto a la aplicación; también se conserva la lectura de `SingUp-data/waiting-music`. En macOS el botón abre `~/Library/Application Support/SingUp/waiting-music`; se reconocen además carpetas existentes junto a la `.app`. Los originales permanecen en su ubicación. `SINGUP_WAITING_MUSIC_DIR` permite elegir una carpeta exclusiva. No se garantiza que todos los videos externos estén disponibles.
 
+## Letras opcionales y control del show
+
+La búsqueda de letras sucede en segundo plano: las canciones avanzan por la cola y comienzan aunque no haya coincidencias, un proveedor falle o todavía esté buscando. Se espera únicamente a que el video esté listo y se respetan la espera y la cuenta regresiva configuradas. Una instalación anterior que guardó «no permitir sin letras» también adopta este comportamiento.
+
+Los pedidos conservan el título y el canal del resultado elegido, sin depender de una segunda consulta de metadatos. Las versiones elegidas desde **Sin voz**, o con indicadores como karaoke, instrumental, lyrics, letra, subtítulos, sing-along, backing track o sin voz, arrancan con el overlay de SingUp oculto. Se siguen buscando letras para poder mostrarlas o sincronizarlas manualmente desde **Mostrar letra**. Este ajuste no modifica el texto incorporado al video.
+
+En **Configuración → Presentación de letras**, **Tamaño de la letra** permite elegir entre 60% y 160% del tamaño propio de cada estilo. **Guardar y aplicar en vivo** actualiza todas las pantallas.
+
+**Detener show** es una parada de emergencia de un solo clic, disponible en el encabezado del control y en la multivista. Frena el video, interrumpe la cuenta regresiva y mantiene el avance detenido, conservando la canción, su posición y la cola. La pantalla vuelve a bienvenida con música de espera. **Reproducir** retoma la canción; **Iniciar countdown** retoma con cuenta regresiva. La búsqueda de letras continúa y nunca requiere confirmar un inicio.
+
 ## Si en macOS funciona la búsqueda pero falla la carga
 
 El paquete incluye certificados públicos para verificar las conexiones HTTPS de Python, sin depender de los certificados instalados en la computadora donde se compiló. Se mantiene la verificación de certificados y nombres de servidor. `SSL_CERT_FILE` y `SSL_CERT_DIR`, si se configuraron explícitamente, conservan prioridad.

@@ -6,9 +6,9 @@ from fastapi import HTTPException
 from .models import PlaybackState, QueueEntry, StageSettings, PlaybackReceipt, PartySession
 from .contracts import LYRICS_PRESETS
 
-DEFAULTS = dict(searchMode="official", showQrDuringSongs=False, previewMs=3000, colorLeadMs=300, consecutiveGapMs=200,
+DEFAULTS = dict(searchMode="official", showQrDuringSongs=False, lyricsSizePercent=100, previewMs=3000, colorLeadMs=300, consecutiveGapMs=200,
                 waitSeconds=30, countdownSeconds=10, fadeMs=1500,
-                autoAdvance=True, allowWithoutLyrics=False,
+                autoAdvance=True, allowWithoutLyrics=True,
                 waitingMusicUrl="/api/waiting-music", waitingVolume=0.10, countdownBeepVolume=0.18,
                 songVolume=0.80, smoothSync=False,
                 waitingFadeInMs=3000, waitingFadeOutMs=3000, requestUrl="",
@@ -30,7 +30,9 @@ def freeze(state, now=None):
 
 
 def settings_payload(settings):
-    return {**DEFAULTS, **json.loads(settings.config_json or "{}"), "lyricsPreset": settings.lyrics_preset if settings.lyrics_preset in LYRICS_PRESETS else "flow"}
+    # Old installations saved False. Lyrics are now optional in every case;
+    # keep the field for compatibility with older presentation clients.
+    return {**DEFAULTS, **json.loads(settings.config_json or "{}"), "allowWithoutLyrics": True, "lyricsPreset": settings.lyrics_preset if settings.lyrics_preset in LYRICS_PRESETS else "flow"}
 
 
 def next_entry(db, party_id):
@@ -59,7 +61,7 @@ def command(db, body, party_id, connected):
     state = db.get(PlaybackState, 1)
     if db.get(PlaybackReceipt, body.commandId):
         return
-    if body.expectedRevision is not None and body.expectedRevision != state.revision:
+    if body.command != "hold" and body.expectedRevision is not None and body.expectedRevision != state.revision:
         raise HTTPException(409, "Otro administrador actualizó la reproducción. Revisá el estado actual y volvé a intentar.")
     if body.command == "next":
         transition(db, state, party_id, settings_payload(db.get(StageSettings, 1))["autoAdvance"])
@@ -76,7 +78,7 @@ def command(db, body, party_id, connected):
                 state.queue_entry_id = item.id
                 state.position_ms = state.duration_ms = 0
             freeze(state)
-            # Skip the inter-song delay, but still wait for lyrics and video.
+            # Skip the inter-song delay, but still wait for the video.
             state.status, state.view = "WAITING", "preparation"
             state.transition_at = time.time()
             state.transition_paused_at = None
@@ -95,6 +97,13 @@ def command(db, body, party_id, connected):
         state.transition_paused_at = None
         if state.clock_anchor_at is None:
             state.clock_anchor_at = time.time()
+        state.revision += 1
+    elif body.command == "hold":
+        # Emergency stop also works before the first request and while offline.
+        # HELD cannot be restarted by tick; the operator must resume explicitly.
+        freeze(state)
+        state.status, state.view = "HELD", "welcome"
+        state.transition_at = state.transition_paused_at = None
         state.revision += 1
     elif body.command in {"pause", "welcome", "ready"}:
         freeze(state)
@@ -128,8 +137,9 @@ def tick(db, connected, now=None, media_ready=True):
             # the same preparation flow as a normally completed song.
             transition(db, state, party.id, automatic=True, now=now)
             return True
-    ready = bool(item and (item.preparation_status == "READY_WITH_LYRICS" or
-                 (config["allowWithoutLyrics"] and item.preparation_status == "READY_WITHOUT_LYRICS")))
+    # Preparation describes the optional overlay, never video playability.
+    # A slow/offline lyrics provider must not hold the head of the queue.
+    ready = bool(item and item.disposition == "ACTIVE" and item.preparation_status != "CANCELLED")
     assets_ready = media_ready and (state.status != "COUNTDOWN" or ready)
     if state.status in {"WAITING", "COUNTDOWN"}:
         if not (connected and assets_ready) and state.transition_paused_at is None:

@@ -11,6 +11,28 @@ test.beforeEach(async({page})=>{await page.addInitScript(installMediaSync);});
 
 const css=['stage.css','stage-polish.css','lyrics-styles.css'].map(file=>readFileSync(new URL('../src/'+file,import.meta.url),'utf8')).join('\n');
 
+test('tamaño del overlay nativo escala todos los estilos sin cambiar el video ni ocultarlo',async({page,context})=>{
+  await context.route('**/native-lyrics-size',route=>route.fulfill({contentType:'text/html',body:'<html><body><video></video></body></html>'}));
+  await page.goto('/native-lyrics-size');await page.evaluate(installLyricsEngine);
+  await page.evaluate(installNativeStage,{css,serverUrl:'http://127.0.0.1:5173'});
+  const s:any=state();Object.assign(s.playback,{status:'PAUSED',view:'song',positionMs:1500});
+  const viewport=page.locator('#singup-native .stage-lyrics');
+  for(const style of lyricsStyles){
+    s.stage.lyricsPreset=style.key;s.stage.lyricsSizePercent=100;
+    await page.evaluate(s=>(window as any).__singupStage.render(s,10000,null),s);
+    const original=await viewport.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+    s.stage.lyricsSizePercent=135;
+    await page.evaluate(s=>(window as any).__singupStage.render(s,10000,null),s);
+    const changed=await viewport.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+    expect(changed,style.name).toBeCloseTo(original*1.35,1);
+    await expect(viewport.locator('.is-current')).toHaveText('Primera línea');
+  }
+  s.playback.status='COUNTDOWN';s.playback.view='preparation';s.playback.activeEntry.preparationStatus='SEARCHING_LYRICS';s.playback.activeEntry.lyrics=null;
+  await page.evaluate(s=>(window as any).__singupStage.render(s,11000,null),s);
+  await expect(page.locator('#singup-native .stage-countdown')).toBeVisible();
+  await expect(page.locator('#singup-native .stage-count')).toHaveText('2');
+});
+
 test('los 34 estilos desvanecen la salida y usan entrada propia o fade sin alterar el movimiento',async({page,context})=>{
   await context.route('**/native-all-fades',route=>route.fulfill({contentType:'text/html',body:'<html><body></body></html>'}));
   await page.goto('/native-all-fades');await page.evaluate(installLyricsEngine);await page.evaluate(installNativeStage,{css,serverUrl:'http://127.0.0.1:5173'});
@@ -460,7 +482,7 @@ test('navegador nativo: Trusted Types, preparación, countdown y letras sin text
   await page.screenshot({path:'test-results/native-countdown.png'});
   s.playback.activeEntry.preparationStatus='SEARCHING_LYRICS';
   await page.evaluate(({s})=>(window as any).__singupStage.render(s,11000,null),{s});
-  await expect(page.locator('#singup-native .stage-countdown')).not.toBeVisible();
+  await expect(page.locator('#singup-native .stage-countdown')).toBeVisible();
   s.playback.activeEntry.preparationStatus='READY_WITH_LYRICS';
   s.playback.status='PLAYING';s.playback.view='song';s.playback.positionMs=1500;s.playback.observedAtMs=11000;
   await page.evaluate(({s})=>(window as any).__singupStage.render(s,11000,null),{s});

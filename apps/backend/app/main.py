@@ -30,7 +30,7 @@ from .discovery import start_discovery
 from .waiting_music import WaitingMusicLibrary
 from .runtime import RuntimeGovernor
 from .security import check_password, issue_token, require_admin
-from .youtube import extract_video_id, lookup_video, search_videos, prioritize_official, rank_results, search_query
+from .youtube import extract_video_id, lookup_video, search_videos, prioritize_official, rank_results, search_query, hide_lyrics_by_default
 from .contracts import LyricsControlUpdate
 from .contracts import LRCLIBSourceImport, CustomLyricsImport, NormalizedLyrics
 from .lyrics import lrclib_text_search, lrclib_get, youtube_caption_candidates
@@ -145,7 +145,7 @@ async def prepare_worker() -> None:
                 entry = db.get(QueueEntry, job.queue_entry_id) if job else None
                 if not job or not entry:
                     continue
-                if entry.preparation_status == PreparationStatus.CANCELLED or job.status == PreparationStatus.CANCELLED:
+                if entry.disposition != "ACTIVE" or entry.preparation_status == PreparationStatus.CANCELLED or job.status == PreparationStatus.CANCELLED:
                     job.status = PreparationStatus.CANCELLED
                     job.stage = "CANCELLED"
                     job.progress_message = "Cancelada por administración"
@@ -179,6 +179,9 @@ async def prepare_worker() -> None:
                 db.refresh(entry)
                 db.refresh(job)
                 if entry.disposition != "ACTIVE" or job.status == "CANCELLED":
+                    job.status, job.stage = "CANCELLED", "CANCELLED"
+                    job.progress_message = "La canción ya salió de la cola activa"
+                    db.commit()
                     continue
                 previous_bundle = entry_bundle(entry)
                 previous = selected_option(previous_bundle, entry.lyrics_source_key)
@@ -215,7 +218,7 @@ async def prepare_worker() -> None:
                     entry.lyrics_line = -1
                     entry.lyrics_revision += 1
                 entry.preparation_status = PreparationStatus.READY_WITH_LYRICS if chosen else PreparationStatus.READY_WITHOUT_LYRICS
-                entry.preparation_message = ("Lista · revisar fuente de letras en Admin" if bundle["needsReview"] else "Lista con letras contrastadas con el video") if chosen else "Sin coincidencia segura; elegir fuente en Admin"
+                entry.preparation_message = ("Lista · revisar fuente de letras en Admin" if bundle["needsReview"] else "Lista con letras contrastadas con el video") if chosen else "Video listo sin letras; podés elegir una fuente en Admin"
                 job.status, job.stage = "COMPLETED", "READY"
                 job.progress_message = entry.preparation_message
                 job.last_error = "; ".join(bundle["errors"]) or None
@@ -232,10 +235,10 @@ async def prepare_worker() -> None:
                     job.status = "FAILED"
                     job.stage = "FAILED"
                     job.last_error = str(exc)
-                    job.progress_message = "La preparación falló; se puede reintentar"
-                if entry:
-                    entry.preparation_status = PreparationStatus.FAILED
-                    entry.preparation_message = "No se pudo preparar la canción"
+                    job.progress_message = "No se pudieron buscar letras; el video puede reproducirse"
+                if entry and entry.disposition == "ACTIVE" and entry.preparation_status != PreparationStatus.CANCELLED:
+                    entry.preparation_status = PreparationStatus.READY_WITH_LYRICS if entry.lyrics_json else PreparationStatus.READY_WITHOUT_LYRICS
+                    entry.preparation_message = "Video listo; falló la búsqueda de letras. Podés reintentar sin detener la canción."
                 db.add(ErrorLog(level="ERROR", component="preparation-worker", message=str(exc), job_id=job_id))
                 db.commit()
             await broadcast()
@@ -266,7 +269,8 @@ async def lifespan(app: FastAPI):
             state.queue_entry_id = None
             state.position_ms = 0
             state.status = PlaybackStatus.IDLE
-        state.status = "PAUSED" if state.queue_entry_id else "IDLE"
+        if state.status != "HELD":
+            state.status = "PAUSED" if state.queue_entry_id else "IDLE"
         state.view = "welcome"
         state.clock_anchor_at = None
         state.transition_at = None
@@ -486,11 +490,18 @@ async def create_request(body: RequestCreate):
     video_id = extract_video_id(body.youtubeUrl)
     if not video_id:
         raise HTTPException(422, "Ingresá una URL o ID válido de YouTube.")
-    video = await asyncio.to_thread(videos.check, SessionLocal, video_id)
+    if body.title and body.title.strip():
+        # The search already knows the selected version. Do not discard it when
+        # YouTube's separate oEmbed endpoint is down or requires authentication.
+        video = {"url": f"https://www.youtube.com/watch?v={video_id}",
+                 "title": body.title.strip(), "channel": (body.channel or "YouTube").strip() or "YouTube"}
+    else:
+        video = await asyncio.to_thread(videos.check, SessionLocal, video_id)
     with SessionLocal() as db:
         party = active_party(db)
         entry = QueueEntry(session_id=party.id, youtube_id=video_id, youtube_url=video["url"], title=video["title"], channel=video["channel"], singer=body.singer, guest_name=body.guestName, preparation_status=PreparationStatus.QUEUED, preparation_message="Solicitud recibida; preparando recursos…")
         saved = restore_profile(db, entry)
+        entry.lyrics_hidden = hide_lyrics_by_default(entry.title, entry.channel, body.searchMode)
         db.add(entry)
         db.flush()
         job = None
@@ -630,7 +641,8 @@ async def restore_entry(entry_id: int, _: None = Depends(require_admin)):
             preparation_status="READY_WITH_LYRICS" if original.lyrics_json else "QUEUED",
             preparation_message="Reintroducida desde historial", lyrics_json=original.lyrics_json,
             lyrics_offset_ms=original.lyrics_offset_ms, lyrics_bundle_json=original.lyrics_bundle_json,
-            lyrics_source_key=original.lyrics_source_key, lyrics_preset=original.lyrics_preset)
+            lyrics_source_key=original.lyrics_source_key, lyrics_preset=original.lyrics_preset,
+            lyrics_hidden=original.lyrics_hidden)
         restore_profile(db, item)
         db.add(item)
         db.flush()

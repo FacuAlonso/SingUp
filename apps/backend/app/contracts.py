@@ -54,6 +54,9 @@ class RequestCreate(BaseModel):
     youtubeUrl: str = Field(min_length=3, max_length=500)
     singer: str = Field(min_length=1, max_length=80)
     guestName: str = Field(default="Invitado", max_length=80)
+    title: str | None = Field(default=None, max_length=300)
+    channel: str | None = Field(default=None, max_length=200)
+    searchMode: Literal["official", "karaoke", "relevance"] | None = None
 
 
 class PlaybackCommand(BaseModel):
@@ -107,6 +110,7 @@ class PartySessionCreate(BaseModel):
 
 
 class StageSettingsUpdate(BaseModel):
+    lyricsSizePercent: int | None = Field(default=None, ge=60, le=160)
     searchMode: Literal["official", "karaoke", "relevance"] | None = None
     showQrDuringSongs: bool | None = None
     lyricsPreset: str | None = Field(default=None, pattern=LYRICS_PRESET_PATTERN)

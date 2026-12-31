@@ -6,6 +6,7 @@ import {LyricsHotkeys} from './LyricsHotkeys';
 import {ManualLyricsControl} from './ManualLyricsControl';
 import {playbackPosition,usePartyState} from './useState';
 import {LyricsStyleGallery} from './LyricsStyleGallery';
+import {EmergencyStop} from './EmergencyStop';
 import {StageCompatibility} from './StageCompatibility';
 
 export function openLyricsMonitor(){window.open('/admin/lyrics','singup-lyrics','popup,width=1440,height=900');}
@@ -18,7 +19,7 @@ export function LyricsMonitor({state,onBack}:{state:ReturnType<typeof usePartySt
   useEffect(()=>{setError('');setSources(false);setStyles(false);},[entry?.id]);
   const position=playbackPosition(state.playback,state.serverNow());
   return <main className="ops-page ops-monitor">
-    <header className="ops-monitor-header"><div><span className="ops-kicker">SINGUP / LETRAS EN VIVO</span><h1>{entry?.songTitle||entry?.title||'Esperando la próxima canción'}</h1><p>{entry?.songArtist||entry?.channel||'La vista sigue automáticamente la cola.'}</p></div><div className="ops-monitor-actions"><span className={'ops-badge '+(state.connected?'ops-tone-success':'ops-tone-warning')}>{state.connected?'En vivo':'Reconectando…'}</span><button onClick={openLyricsMonitor}>Abrir en otra ventana</button><button onClick={()=>{const task=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();task.catch(()=>setError('Podés usar F11 para ampliar esta ventana.'));}}>Pantalla completa</button><button onClick={onBack}>Volver al control</button></div></header>
+    <header className="ops-monitor-header"><div><span className="ops-kicker">SINGUP / LETRAS EN VIVO</span><h1>{entry?.songTitle||entry?.title||'Esperando la próxima canción'}</h1><p>{entry?.songArtist||entry?.channel||'La vista sigue automáticamente la cola.'}</p></div><div className="ops-monitor-actions"><EmergencyStop status={state.playback.status}/><span className={'ops-badge '+(state.connected?'ops-tone-success':'ops-tone-warning')}>{state.connected?'En vivo':'Reconectando…'}</span><button onClick={openLyricsMonitor}>Abrir en otra ventana</button><button onClick={()=>{const task=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();task.catch(()=>setError('Podés usar F11 para ampliar esta ventana.'));}}>Pantalla completa</button><button onClick={onBack}>Volver al control</button></div></header>
     {error&&<p className="ops-error" role="alert">{error}</p>}
     <StageCompatibility stages={state.playback.stages}/>
     <div className={'ops-monitor-body'+(manual?' with-manual':'')}>

@@ -63,17 +63,16 @@ def test_play_is_manual_seek_has_revision_and_history_does_not_replay(db_factory
         assert [entry["id"] for entry in main.snapshot()["history"]] == [1]
 
 
-def test_transition_waits_for_lyrics_then_countdown(db_factory):
+@pytest.mark.parametrize("lyrics_status", ["QUEUED", "SEARCHING_LYRICS", "READY_WITHOUT_LYRICS", "FAILED", "READY_WITH_LYRICS"])
+def test_transition_starts_without_waiting_for_lyrics(db_factory, lyrics_status):
     with db_factory() as db:
         state = db.get(PlaybackState, 1)
         cmd(db, "next")
         deadline = state.transition_at
         entry = db.get(QueueEntry, 1)
-        entry.preparation_status = "SEARCHING_LYRICS"
+        entry.preparation_status = lyrics_status
+        db.get(StageSettings, 1).config_json = json.dumps({"allowWithoutLyrics": False})
         db.commit()
-        assert not playback.tick(db, True, deadline + 100)
-        assert state.status == "WAITING"
-        entry.preparation_status = "READY_WITH_LYRICS"
         assert playback.tick(db, True, deadline + 100)
         assert state.status == "COUNTDOWN"
         assert not playback.tick(db, True, deadline + 109)
@@ -92,8 +91,6 @@ def test_first_request_uses_normal_preparation_and_final_countdown(db_factory):
         assert state.queue_entry_id == 1 and state.status == "WAITING"
         assert state.view == "preparation" and state.transition_at == 130
         assert all(e.disposition == "ACTIVE" for e in db.scalars(select(QueueEntry)))
-        assert not playback.tick(db, True, 140)  # Lyrics still loading, no countdown.
-        entry.preparation_status = "READY_WITH_LYRICS"
         assert playback.tick(db, True, 141, media_ready=False)
         assert state.status == "WAITING"
         assert playback.tick(db, True, 142, media_ready=True)
@@ -319,14 +316,13 @@ def test_manual_lrclib_import_rechecks_revision_after_download(db_factory,monkey
         assert db.get(QueueEntry,1).lyrics_source_key=="auto"
 
 
-def test_manual_countdown_skips_wait_but_waits_for_lyrics_and_video(db_factory):
+def test_manual_countdown_skips_wait_and_lyrics_but_waits_for_video(db_factory):
     with db_factory() as db:
         db.get(StageSettings,1).config_json=json.dumps({"autoAdvance":False,"waitSeconds":30,"countdownSeconds":3})
         db.get(QueueEntry,1).preparation_status="SEARCHING_LYRICS"
         cmd(db,"countdown");state=db.get(PlaybackState,1);start=state.transition_at
         assert state.queue_entry_id==1 and state.view=="preparation" and state.status=="WAITING"
-        assert start<=time.time() and not playback.tick(db,True,start+1)
-        db.get(QueueEntry,1).preparation_status="READY_WITH_LYRICS"
+        assert start<=time.time()
         assert playback.tick(db,True,start+2,media_ready=False)
         assert state.status=="WAITING"
         assert playback.tick(db,True,start+3,media_ready=True)
@@ -389,27 +385,27 @@ def test_manual_pause_during_suspended_countdown_cancels_automatic_resume(db_fac
         assert state.status == "PAUSED"
 
 
-def test_lyrics_reload_freezes_existing_countdown_instead_of_starting_another(db_factory):
+def test_lyrics_reload_never_freezes_or_restarts_existing_countdown(db_factory):
     with db_factory() as db:
         cmd(db,"next");state=db.get(PlaybackState,1)
         state.status,state.transition_at="COUNTDOWN",110
         entry=db.get(QueueEntry,state.queue_entry_id);entry.preparation_status="SEARCHING_LYRICS"
-        assert playback.tick(db,True,103)
-        assert state.status=="COUNTDOWN" and state.transition_paused_at==103
-        assert not playback.tick(db,True,120)
+        assert not playback.tick(db,True,103)
+        assert state.status=="COUNTDOWN" and state.transition_paused_at is None
         entry.preparation_status="READY_WITH_LYRICS"
-        assert playback.tick(db,True,123)
-        assert state.transition_at==130 and state.status=="COUNTDOWN"
-        assert playback.tick(db,True,130) and state.status=="PLAYING"
+        assert not playback.tick(db,True,105)
+        assert state.transition_at==110 and state.status=="COUNTDOWN"
+        assert playback.tick(db,True,110) and state.status=="PLAYING"
 
 
-def test_without_lyrics_requires_manual_play_by_default(db_factory):
+def test_without_lyrics_starts_automatically_by_default(db_factory):
     with db_factory() as db:
         cmd(db, "next")
         state = db.get(PlaybackState, 1)
         db.get(QueueEntry, 1).preparation_status = "READY_WITHOUT_LYRICS"
-        assert not playback.tick(db, True, state.transition_at + 100)
-        cmd(db, "play")
+        assert playback.tick(db, True, state.transition_at + 100)
+        assert state.status == "COUNTDOWN"
+        assert playback.tick(db, True, state.transition_at)
         assert state.status == "PLAYING"
 
 
